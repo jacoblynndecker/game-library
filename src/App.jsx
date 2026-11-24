@@ -1,21 +1,18 @@
 import { useState, useEffect } from "react";
 
+import Sidebar from "./components/Sidebar";
 import GameDetails from "./components/GameDetails";
 import GameHeader from "./components/GameHeader";
-import GameFilters from "./components/GameFilters";
-import GameGrid from "./components/GameGrid";
+
+// React Router components
+import { Routes, Route } from "react-router-dom";
+
+// Page components
+import Explore from "./pages/Explore";
 
 function App() {
-
-  // Game data and search/filter state
+  // Shared Game data
   const [games, setGames] = useState([]);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedGenre, setSelectedGenre] = useState("All");
-  const [selectedCollection, setSelectedCollection] = useState("All Games");
-
-  // Dropdown menu state
-  const [isGenreMenuOpen, setIsGenreMenuOpen] = useState(false);
-  const [isCollectionMenuOpen, setIsCollectionMenuOpen] = useState(false);
 
   // Selected game and API loading/error state
   const [selectedGame, setSelectedGame] = useState(null);
@@ -28,7 +25,7 @@ function App() {
 
     return savedFavorites ? JSON.parse(savedFavorites) : [];
   });
-  
+
   // Dark mode state, initialized from localStorage
   const [darkMode, setDarkMode] = useState(() => {
     return localStorage.getItem("darkMode") === "true";
@@ -50,7 +47,6 @@ function App() {
       } catch (error) {
         console.error("Error fetching games: ", error);
         setError("Unable to load games. Please try again later.");
-
       } finally {
         setLoading(false);
       }
@@ -69,112 +65,60 @@ function App() {
     localStorage.setItem("favorites", JSON.stringify(favorites));
   }, [favorites]);
 
-  // Create a list of unique genres from the game data
-  const genres = [
-    "All",
-    ...new Set(games.map((game) => game.genre)),
-  ];
-
-  // Filter games based on search, genre, and selected collection
-  const filteredGames = games.filter((game) => {
-    const matchesSearch = game.title.
-      toLowerCase()
-      .includes(searchTerm.toLowerCase());
-
-    const matchesGenre = 
-      selectedGenre === "All" || game.genre === selectedGenre;
-
-    const matchesCollection = 
-      selectedCollection === "All Games" 
-      || favorites.includes(game.id);
-
-    return matchesSearch && matchesGenre && matchesCollection;
-  });
-
-  // Create the result count message
-  let gameCountMessage;
-
-  if (filteredGames.length === 0) {
-    gameCountMessage = "No results";
-  } else if (filteredGames.length === 1) {
-    gameCountMessage = "1 result"; 
-  } else {
-    gameCountMessage = `${filteredGames.length} results`;
-  }
-
-  // Determine whether the reset button should be disabled
-  const isResetDisabled = 
-    searchTerm === "" && 
-    selectedGenre === "All" &&
-    selectedCollection === "All Games";
-
-  // Reset all search and collection filters
-  function resetFilters() {
-    setSearchTerm("");
-    setSelectedGenre("All");
-    setSelectedCollection("All Games");
-  }
-
   // Add or remove a game from the favorites list
   function toggleFavorite(gameId) {
     setFavorites((prevFavorites) =>
       prevFavorites.includes(gameId)
         ? prevFavorites.filter((id) => id !== gameId)
-        : [...prevFavorites, gameId]
+        : [...prevFavorites, gameId],
     );
   }
 
   return (
-    <main 
-      className={`min-h-screen ${
+    <div
+      className={`flex min-h-screen ${
         darkMode ? "bg-gray-950" : "bg-gray-100"
       }`}
     >
-      <div className="mx-auto max-w-7xl px-8 py-10">
-      {selectedGame ? (
-        <GameDetails 
-          game={selectedGame}
-          onBack={() => setSelectedGame(null)}
-          darkMode={darkMode}
-        />
-      ) : (
-      <>
-        <GameHeader
-          darkMode={darkMode}
-          onToggleDarkMode={() => setDarkMode(!darkMode)}
-        />
+      {/* Sidebar stays visible across application pages */}
+      <Sidebar 
+        darkMode={darkMode}
+        onToggleDarkMode={() => setDarkMode((prev) => !prev)}
+      />
 
-        <GameFilters
-          searchTerm={searchTerm}
-          onSearchChange={setSearchTerm}
-          darkMode={darkMode}
-          genres={genres}
-          selectedGenre={selectedGenre}
-          setSelectedGenre={setSelectedGenre}
-          isGenreMenuOpen={isGenreMenuOpen}
-          setIsGenreMenuOpen={setIsGenreMenuOpen}
-          selectedCollection={selectedCollection}
-          setSelectedCollection={setSelectedCollection}
-          isCollectionMenuOpen={isCollectionMenuOpen}
-          setIsCollectionMenuOpen={setIsCollectionMenuOpen}
-          isResetDisabled={isResetDisabled}
-          resetFilters={resetFilters}
-        />
-
-        <GameGrid
-          darkMode={darkMode}
-          loading={loading}
-          error={error}
-          gameCountMessage={gameCountMessage}
-          filteredGames={filteredGames}
-          favorites={favorites}
-          setSelectedGame={setSelectedGame}
-          toggleFavorite={toggleFavorite}
-        />
-      </>
-      )}
-      </div>
-    </main>
+      {/* Main page content */}
+      <main className="min-w-0 flex-1">
+        <div className="mx-auto max-w-7xl px-8 py-10">
+          {selectedGame ? (
+            // Display the selected game's details
+            <GameDetails
+              game={selectedGame}
+              onBack={() => setSelectedGame(null)}
+              darkMode={darkMode}
+            />
+          ) : (
+            // Display the current application page
+            <Routes>
+              {/* Explore page */}
+              <Route
+                path="/explore"
+                element={
+                  <Explore
+                    games={games}
+                    loading={loading}
+                    error={error}
+                    favorites={favorites}
+                    toggleFavorite={toggleFavorite}
+                    darkMode={darkMode}
+                    setSelectedGame={setSelectedGame}
+                  />
+                }
+              />
+            </Routes>
+          )}
+        </div>
+      </main>
+    </div>
   );
 }
 
