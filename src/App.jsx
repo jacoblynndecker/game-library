@@ -8,6 +8,7 @@ import GameHeader from "./components/GameHeader";
 import { Routes, Route } from "react-router-dom";
 
 // Page components
+import Home from "./pages/Home";
 import Explore from "./pages/Explore";
 
 function App() {
@@ -99,6 +100,22 @@ function App() {
           ) : (
             // Display the current application page
             <Routes>
+              {/* Home page */}
+              <Route
+                path="/"
+                element={
+                  <Home
+                    games={games}
+                    loading={loading}
+                    error={error}
+                    favorites={favorites}
+                    toggleFavorite={toggleFavorite}
+                    darkMode={darkMode}
+                    setSelectedGame={setSelectedGame}
+                  />
+                }
+              />
+
               {/* Explore page */}
               <Route
                 path="/explore"

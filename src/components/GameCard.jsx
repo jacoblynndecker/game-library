@@ -52,7 +52,7 @@ return (
   {/* Game information */}
   <div className="p-4">
     <h2 
-      className={`text-xl font-semibold ${
+      className={`min-h-14 line-clamp-2 text-xl font-semibold ${
         darkMode ? "text-white" : "text-gray-900"
       }`}
     >
