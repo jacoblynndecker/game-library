@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 
 import Sidebar from "./components/Sidebar";
 import GameDetails from "./components/GameDetails";
-import GameHeader from "./components/GameHeader";
 
 // React Router components
 import { Routes, Route } from "react-router-dom";
@@ -78,7 +77,7 @@ function App() {
   return (
     <div
       className={`flex min-h-screen ${
-        darkMode ? "bg-gray-950" : "bg-gray-100"
+        darkMode ? "bg-black" : "bg-gray-100"
       }`}
     >
       {/* Sidebar stays visible across application pages */}

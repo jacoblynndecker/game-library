@@ -14,7 +14,7 @@ function Sidebar({ darkMode, onToggleDarkMode }) {
     <aside
       className={`sticky top-0 flex h-screen w-64 shrink-0 flex-col border-r p-6 transition-colors ${
         darkMode
-          ? "border-gray-800 bg-gray-950 text-white"
+          ? "border-[#34363b] bg-black text-white"
           : "border-gray-200 bg-white text-gray-900"
       }`}
     >
@@ -51,9 +51,11 @@ function Sidebar({ darkMode, onToggleDarkMode }) {
             className={({ isActive }) =>
               `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                 isActive
-                  ? "bg-violet-600/15 text-violet-400"
+                  ? darkMode
+                    ? "bg-[#1e1f22] text-violet-400"
+                    : "bg-violet-50 text-violet-700"
                   : darkMode
-                    ? "text-gray-400 hover:bg-gray-800 hover:text-white"
+                    ? "text-gray-400 hover:bg-[#2b2d31] hover:text-white"
                     : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
               }`
             }
@@ -68,9 +70,11 @@ function Sidebar({ darkMode, onToggleDarkMode }) {
             className={({ isActive }) =>
               `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                 isActive
-                  ? "bg-violet-600/15 text-violet-400"
+                  ? darkMode
+                    ? "bg-[#1e1f22] text-violet-400"
+                    : "bg-violet-50 text-violet-700"
                   : darkMode
-                    ? "text-gray-400 hover:bg-gray-800 hover:text-white"
+                    ? "text-gray-400 hover:bg-[#2b2d31] hover:text-white"
                     : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
               }`
             }
@@ -94,9 +98,11 @@ function Sidebar({ darkMode, onToggleDarkMode }) {
             className={({ isActive }) =>
               `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                 isActive
-                  ? "bg-violet-600/15 text-violet-400"
+                  ? darkMode
+                    ? "bg-[#1e1f22] text-violet-400"
+                    : "bg-violet-50 text-violet-700"
                   : darkMode
-                    ? "text-gray-400 hover:bg-gray-800 hover:text-white"
+                    ? "text-gray-400 hover:bg-[#2b2d31] hover:text-white"
                     : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
               }`
             }
@@ -111,9 +117,11 @@ function Sidebar({ darkMode, onToggleDarkMode }) {
             className={({ isActive }) =>
               `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                 isActive
-                  ? "bg-violet-600/15 text-violet-400"
+                  ? darkMode
+                    ? "bg-[#1e1f22] text-violet-400"
+                    : "bg-violet-50 text-violet-700"
                   : darkMode
-                    ? "text-gray-400 hover:bg-gray-800 hover:text-white"
+                    ? "text-gray-400 hover:bg-[#2b2d31] hover:text-white"
                     : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
               }`
             }
@@ -127,7 +135,7 @@ function Sidebar({ darkMode, onToggleDarkMode }) {
       {/* Appearance settings */}
       <div
         className={`mt-auto border-t pt-6 ${
-          darkMode ? "border-gray-800" : "border-gray-200"
+          darkMode ? "border-[#34363b]" : "border-gray-200"
         }`}
       >
         <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
@@ -140,8 +148,8 @@ function Sidebar({ darkMode, onToggleDarkMode }) {
           onClick={onToggleDarkMode}
           className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
             darkMode
-                ? "text-gray-400 hover:bg-gray-800 hover:text-white"
-                : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+              ? "text-gray-400 hover:bg-[#2b2d31] hover:text-white"
+              : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
           }`}
         >
           <span className="flex items-center gap-3">

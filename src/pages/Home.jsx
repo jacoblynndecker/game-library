@@ -16,7 +16,7 @@ function Home({
       {/* Welcome message and link to the game catalog */}
       <div
         className={`rounded-2xl p-8 ${
-          darkMode ? "bg-gray-900 text-white" : "bg-white text-gray-900"
+          darkMode ? "bg-[#1e1f22] text-white" : "bg-white text-gray-900"
         }`}
       >
         <h1 className="text-3xl font-bold">Welcome to Game Library</h1>
@@ -61,7 +61,11 @@ function Home({
           </div>
         </div>
 
-        {loading && <p className="mt-4 text-gray-500">Loading Games...</p>}
+        {loading && (
+          <p className={`mt-4 ${darkMode ? "text-gray-400" : "text-gray-500"}`}>
+            Loading Games...
+          </p>
+        )}
 
         {error && <p className="mt-4 text-red-500">{error}</p>}
 

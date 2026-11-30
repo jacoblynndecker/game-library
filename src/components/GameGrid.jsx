@@ -38,14 +38,14 @@ function GameGrid({
 
       {/* Loading message */}
       {loading && (
-        <p className="mt-6 text-gray-500">
+        <p className={`mt-6 ${darkMode ? "text-gray-400" : "text-gray-500"}`}>
           Loading games...
         </p>
       )}
 
       {/* Empty results message */}
       {!loading && !error && filteredGames.length === 0 && (
-        <p className="mt-6 text-gray-500">
+        <p className={`mt-6 ${darkMode ? "text-gray-400" : "text-gray-500"}`}>
           No games found. Try adjusting your search or filters.
         </p>
       )}
