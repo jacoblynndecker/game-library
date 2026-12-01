@@ -1,13 +1,17 @@
-import { Gamepad2 } from "lucide-react";
 import { platformIcons } from "../utils/PlatformIcons";
 
-function PlatformIcon({ platform, darkMode, family }) {
-    const Icon = platformIcons[family] ?? Gamepad2;
+function PlatformIcon({ platform, darkMode, family, iconClassName }) {
+    const Icon = platformIcons[family];
+
+    if (!Icon) return null;
 
     return (
         <Icon
             size={28}
-            className={darkMode ? "text-gray-200" : "text-gray-700"}
+            className={
+                iconClassName ??
+                (darkMode ? "text-gray-200" : "text-neutral-700")
+            }
             title={platform.name}
             aria-label={platform.name}
         />

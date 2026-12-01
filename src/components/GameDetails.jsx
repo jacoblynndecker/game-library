@@ -145,6 +145,7 @@ function GameDetails({
                   platform={item.platform}
                   family={item.family}
                   darkMode={darkMode}
+                  iconClassName="text-white"
                 />
               ))}
             </div>
