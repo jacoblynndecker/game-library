@@ -84,6 +84,7 @@ function App() {
       <Sidebar 
         darkMode={darkMode}
         onToggleDarkMode={() => setDarkMode((prev) => !prev)}
+        onNavigate={() => setSelectedGame(null)}
       />
 
       {/* Main page content */}
