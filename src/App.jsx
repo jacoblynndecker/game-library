@@ -9,6 +9,7 @@ import { Routes, Route } from "react-router-dom";
 // Page components
 import Home from "./pages/Home";
 import Explore from "./pages/Explore";
+import Favorites from "./pages/Favorites";
 
 function App() {
   // Shared Game data
@@ -76,12 +77,10 @@ function App() {
 
   return (
     <div
-      className={`flex min-h-screen ${
-        darkMode ? "bg-black" : "bg-gray-100"
-      }`}
+      className={`flex min-h-screen ${darkMode ? "bg-black" : "bg-gray-100"}`}
     >
       {/* Sidebar stays visible across application pages */}
-      <Sidebar 
+      <Sidebar
         darkMode={darkMode}
         onToggleDarkMode={() => setDarkMode((prev) => !prev)}
         onNavigate={() => setSelectedGame(null)}
@@ -121,6 +120,20 @@ function App() {
                 path="/explore"
                 element={
                   <Explore
+                    games={games}
+                    loading={loading}
+                    error={error}
+                    favorites={favorites}
+                    toggleFavorite={toggleFavorite}
+                    darkMode={darkMode}
+                    setSelectedGame={setSelectedGame}
+                  />
+                }
+              />
+              <Route
+                path="/favorites"
+                element={
+                  <Favorites
                     games={games}
                     loading={loading}
                     error={error}

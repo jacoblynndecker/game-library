@@ -4,25 +4,14 @@ function GameGrid({
   darkMode,
   loading,
   error,
-  gameCountMessage,
   filteredGames,
   favorites,
   setSelectedGame,
   toggleFavorite,
+  emptyMessage = "No games found. Try adjusting your search or filters.",
 }) {
   return (
     <>
-      {/* Game result count */}
-      {!loading && !error && (
-        <p
-          className={`mt-4 text-sm ${
-            darkMode ? "text-gray-400" : "text-gray-500"
-          }`}
-        >
-          {gameCountMessage}
-        </p>
-      )}
-
       {/* Error message */}
       {error && (
         <p
@@ -46,7 +35,7 @@ function GameGrid({
       {/* Empty results message */}
       {!loading && !error && filteredGames.length === 0 && (
         <p className={`mt-6 ${darkMode ? "text-gray-400" : "text-gray-500"}`}>
-          No games found. Try adjusting your search or filters.
+          {emptyMessage}
         </p>
       )}
 
