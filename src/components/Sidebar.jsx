@@ -1,0 +1,178 @@
+import { NavLink } from "react-router-dom";
+import {
+  Home,
+  Compass,
+  Library,
+  Heart,
+  Gamepad2,
+  Moon,
+  Sun,
+} from "lucide-react";
+
+function Sidebar({ darkMode, onToggleDarkMode }) {
+  return (
+    <aside
+      className={`sticky top-0 flex h-screen w-64 shrink-0 flex-col border-r p-6 transition-colors ${
+        darkMode
+          ? "border-[#34363b] bg-black text-white"
+          : "border-gray-200 bg-white text-gray-900"
+      }`}
+    >
+      {/* Application branding */}
+      <div className="mb-10 flex items-center gap-3">
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-600">
+          <Gamepad2 size={24} className="text-white" />
+        </div>
+
+        <div>
+          <h1
+            className={`text-lg font-bold ${darkMode ? "text-white" : "text-gray-900"}`}
+          >
+            Game Library
+          </h1>
+          <p
+            className={`text-xs ${darkMode ? "text-gray-400" : "text-gray-500"}`}
+          >
+            Your personal collection
+          </p>
+        </div>
+      </div>
+
+      {/* Discover navigation */}
+      <div className="mb-8">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
+          Discover
+        </p>
+
+        <nav className="space-y-2">
+          {/* Home link */}
+          <NavLink
+            to="/"
+            className={({ isActive }) =>
+              `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                isActive
+                  ? darkMode
+                    ? "bg-[#1e1f22] text-violet-400"
+                    : "bg-violet-50 text-violet-700"
+                  : darkMode
+                    ? "text-gray-400 hover:bg-[#2b2d31] hover:text-white"
+                    : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+              }`
+            }
+          >
+            <Home size={18} />
+            Home
+          </NavLink>
+
+          {/* Explore link */}
+          <NavLink
+            to="/explore"
+            className={({ isActive }) =>
+              `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                isActive
+                  ? darkMode
+                    ? "bg-[#1e1f22] text-violet-400"
+                    : "bg-violet-50 text-violet-700"
+                  : darkMode
+                    ? "text-gray-400 hover:bg-[#2b2d31] hover:text-white"
+                    : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+              }`
+            }
+          >
+            <Compass size={18} />
+            Explore
+          </NavLink>
+        </nav>
+      </div>
+
+      {/* Library navigation */}
+      <div>
+        <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
+          Your Library
+        </p>
+
+        <nav className="space-y-2">
+          {/* My Games link */}
+          <NavLink
+            to="/my-games"
+            className={({ isActive }) =>
+              `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                isActive
+                  ? darkMode
+                    ? "bg-[#1e1f22] text-violet-400"
+                    : "bg-violet-50 text-violet-700"
+                  : darkMode
+                    ? "text-gray-400 hover:bg-[#2b2d31] hover:text-white"
+                    : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+              }`
+            }
+          >
+            <Library size={18} />
+            My Games
+          </NavLink>
+
+          {/* Favorites link */}
+          <NavLink
+            to="/favorites"
+            className={({ isActive }) =>
+              `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                isActive
+                  ? darkMode
+                    ? "bg-[#1e1f22] text-violet-400"
+                    : "bg-violet-50 text-violet-700"
+                  : darkMode
+                    ? "text-gray-400 hover:bg-[#2b2d31] hover:text-white"
+                    : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+              }`
+            }
+          >
+            <Heart size={18} />
+            Favorites
+          </NavLink>
+        </nav>
+      </div>
+
+      {/* Appearance settings */}
+      <div
+        className={`mt-auto border-t pt-6 ${
+          darkMode ? "border-[#34363b]" : "border-gray-200"
+        }`}
+      >
+        <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
+          Appearance
+        </p>
+
+        {/* Dark mode toggle */}
+        <button
+          type="button"
+          onClick={onToggleDarkMode}
+          className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+            darkMode
+              ? "text-gray-400 hover:bg-[#2b2d31] hover:text-white"
+              : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+          }`}
+        >
+          <span className="flex items-center gap-3">
+            {darkMode ? <Moon size={18} /> : <Sun size={18} />}
+            Dark Mode
+          </span>
+
+          {/* Toggle indicator */}
+          <span
+            className={`relative h-5 w-9 rounded-full transition-colors ${
+              darkMode ? "bg-violet-600" : "bg-gray-400"
+            }`}
+          >
+            <span
+              className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white transition-transform ${
+                darkMode ? "translate-x-4" : "translate-x-0"
+              }`}
+            />
+          </span>
+        </button>
+      </div>
+    </aside>
+  );
+}
+
+export default Sidebar;

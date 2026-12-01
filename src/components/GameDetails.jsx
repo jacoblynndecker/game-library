@@ -22,7 +22,7 @@ function GameDetails({
     <div
       className={`overflow-hidden rounded-2xl shadow-xl ${
         darkMode
-          ? "bg-gray-950 text-white"
+          ? "bg-black text-white"
           : "bg-white text-gray-900"
       }`}
     >
@@ -36,7 +36,7 @@ function GameDetails({
       >
 
         {/* Dark gradient overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-gray-950 via-gray-950/70 to-black/20" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-gray-950/70 to-black/20" />
 
         {/* Hero content */}
         <div className="relative z-10 flex min-h-[520px] flex-col justify-end p-8 md:p-12">
@@ -54,7 +54,7 @@ function GameDetails({
           <div className="max-w-3xl">
 
             {/* Genre */}
-            <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-blue-400">
+            <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-violet-400">
               {game.genre}
             </p>
 
@@ -67,7 +67,7 @@ function GameDetails({
             <div className="mt-6 flex flex-wrap items-center gap-5 text-sm text-gray-200">
 
               {/* Rating */}
-              <div className="flex items-center gap-3 rounded-xl border border-purple-500/30 bg-purple-500/10 px-5 py-3">
+              <div className="flex items-center gap-3 rounded-xl border border-violet-500/30 bg-violet-500/10 px-5 py-3">
 
                 {/* Five-star rating */}
                 <div className="flex items-center gap-1">
@@ -93,7 +93,7 @@ function GameDetails({
                         >
                           <Star
                             size={25}
-                            className="fill-purple-500 text-purple-500"
+                            className="fill-violet-500 text-violet-500"
                           />
                         </span>
                       </span>
@@ -103,7 +103,7 @@ function GameDetails({
 
                 {/* Numerical rating */}
                 <div>
-                  <p className="text-2xl font-extrabold text-purple-400">
+                  <p className="text-2xl font-extrabold text-violet-400">
                     {game.rating != null
                       ? `${(game.rating /20).toFixed(1)}`
                       : "N/A"}
@@ -145,6 +145,7 @@ function GameDetails({
                   platform={item.platform}
                   family={item.family}
                   darkMode={darkMode}
+                  iconClassName="text-white"
                 />
               ))}
             </div>
