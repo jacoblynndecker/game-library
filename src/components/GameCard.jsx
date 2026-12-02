@@ -103,7 +103,7 @@ function GameCard({
             ...new Set(
               (game.platforms ?? [])
                 .map(({ platform }) => platformFamilies[platform.id])
-                .filter((family) => family && platformIcons[family]),
+                .filter((family) => family && (platformIcons[family] || family === "nintendo")),
             ),
           ].map((family) => (
             <PlatformIcon

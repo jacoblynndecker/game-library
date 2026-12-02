@@ -99,7 +99,7 @@ app.get("/api/games", async (req, res) => {
         & total_rating_count > 50
         & cover != null;
       sort total_rating_count desc;
-      limit 20;
+      limit 50;
     `;
       
       // Request game data from IGDB

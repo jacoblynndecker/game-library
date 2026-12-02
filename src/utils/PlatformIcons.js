@@ -1,13 +1,4 @@
-import {
-  FaPlaystation,
-  FaXbox,
-  FaWindows,
-  FaLinux,
-  FaApple,
-  FaAndroid,
-} from "react-icons/fa";
-
-import { SiStadia } from "react-icons/si";
+import { FaPlaystation, FaXbox, FaDesktop, FaMobileAlt } from "react-icons/fa";
 
 // Maps IGDB platform IDs to platform families
 export const platformFamilies = {
@@ -24,34 +15,25 @@ export const platformFamilies = {
   169: "xbox",
 
   // PC
-  6: "windows",
-  3: "linux",
+  6: "pc",
+  3: "pc",
 
   // Mobile and Apple
-  34: "android",
-  74: "android",
-  14: "apple",
-  39: "apple",
-
-  // Google Stadia
-  170: "stadia",
+  34: "mobile",
+  74: "mobile",
+  14: "mobile",
+  39: "mobile",
 
   // Nintendo
   41: "nintendo",
   130: "nintendo",
   508: "nintendo",
-
-  // OnLive
-  113: "onlive",
 };
 
 // One icon per platform family
 export const platformIcons = {
   playstation: FaPlaystation,
   xbox: FaXbox,
-  windows: FaWindows,
-  linux: FaLinux,
-  apple: FaApple,
-  android: FaAndroid,
-  stadia: SiStadia,
+  pc: FaDesktop,
+  mobile: FaMobileAlt,
 };
