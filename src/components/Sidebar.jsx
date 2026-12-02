@@ -9,7 +9,7 @@ import {
   Sun,
 } from "lucide-react";
 
-function Sidebar({ darkMode, onToggleDarkMode }) {
+function Sidebar({ darkMode, onToggleDarkMode, onNavigate }) {
   return (
     <aside
       className={`sticky top-0 flex h-screen w-64 shrink-0 flex-col border-r p-6 transition-colors ${
@@ -48,6 +48,7 @@ function Sidebar({ darkMode, onToggleDarkMode }) {
           {/* Home link */}
           <NavLink
             to="/"
+            onClick={onNavigate}
             className={({ isActive }) =>
               `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                 isActive
@@ -67,6 +68,7 @@ function Sidebar({ darkMode, onToggleDarkMode }) {
           {/* Explore link */}
           <NavLink
             to="/explore"
+            onClick={onNavigate}
             className={({ isActive }) =>
               `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                 isActive
@@ -95,6 +97,7 @@ function Sidebar({ darkMode, onToggleDarkMode }) {
           {/* My Games link */}
           <NavLink
             to="/my-games"
+            onClick={onNavigate}
             className={({ isActive }) =>
               `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                 isActive
@@ -114,6 +117,7 @@ function Sidebar({ darkMode, onToggleDarkMode }) {
           {/* Favorites link */}
           <NavLink
             to="/favorites"
+            onClick={onNavigate}
             className={({ isActive }) =>
               `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                 isActive
