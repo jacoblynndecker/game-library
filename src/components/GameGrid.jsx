@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+
 import GameCard from "./GameCard";
 
 function GameGrid({
@@ -10,15 +12,28 @@ function GameGrid({
   toggleFavorite,
   emptyMessage = "No games found. Try adjusting your search or filters.",
 }) {
+  const [currentPage, setCurrentPage] = useState(1);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filteredGames]);
+
+  const cardsPerPage = 12;
+  const totalPages = Math.ceil(filteredGames.length / cardsPerPage);
+
+  const startIndex = (currentPage - 1) * cardsPerPage;
+  const currentGames = filteredGames.slice(
+    startIndex,
+    startIndex + cardsPerPage,
+  );
+
   return (
     <>
       {/* Error message */}
       {error && (
         <p
           className={`mt-6 max-w-sm rounded-lg p-4 ${
-            darkMode
-              ? "bg-red-950 text-red-300"
-              : "bg-red-100 text-red-700"
+            darkMode ? "bg-red-950 text-red-300" : "bg-red-100 text-red-700"
           }`}
         >
           {error}
@@ -41,8 +56,11 @@ function GameGrid({
 
       {/* Game card grid */}
       {!loading && !error && (
-        <section className="mt-6 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredGames.map((game) => (
+        <section
+          style={{ overflowAnchor: "none" }}
+          className="mt-6 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3"
+        >
+          {currentGames.map((game) => (
             <GameCard
               key={game.id}
               title={game.title}
@@ -55,6 +73,53 @@ function GameGrid({
             />
           ))}
         </section>
+      )}
+
+      {/* Pagination controls */}
+      {!loading && !error && totalPages > 1 && (
+        <div className="mt-8 flex items-center justify-center gap-4">
+          <button
+            type="button"
+            onClick={() => setCurrentPage((page) => page - 1)}
+            disabled={currentPage === 1}
+            className={`w-28 rounded-lg px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${
+              currentPage === 1
+                ? darkMode
+                  ? "cursor-not-allowed bg-[#1e1f22] text-gray-600"
+                  : "cursor-not-allowed bg-gray-100 text-gray-400"
+                : darkMode
+                  ? "border border-[#34363b] bg-[#1e1f22] text-white hover:border-violet-500 hover:bg-violet-500/10"
+                  : "border border-gray-300 bg-white text-gray-900 hover:border-violet-600 hover:bg-violet-50 hover:text-violet-700"
+            }`}
+          >
+            Previous
+          </button>
+
+          <span
+            className={`text-sm font-medium ${
+              darkMode ? "text-gray-300" : "text-gray-700"
+            }`}
+          >
+            Page {currentPage} of {totalPages}
+          </span>
+
+          <button
+            type="button"
+            onClick={() => setCurrentPage((page) => page + 1)}
+            disabled={currentPage === totalPages}
+            className={`w-28 rounded-lg px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${
+              currentPage === totalPages
+                ? darkMode
+                  ? "cursor-not-allowed bg-[#1e1f22] text-gray-600"
+                  : "cursor-not-allowed bg-gray-100 text-gray-400"
+                : darkMode
+                  ? "border border-[#34363b] bg-[#1e1f22] text-white hover:border-violet-500 hover:bg-violet-500/10"
+                  : "border border-gray-300 bg-white text-gray-900 hover:border-violet-600 hover:bg-violet-50 hover:text-violet-700"
+            }`}
+          >
+            Next
+          </button>
+        </div>
       )}
     </>
   );
