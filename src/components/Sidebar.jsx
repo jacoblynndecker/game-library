@@ -35,7 +35,11 @@ function Sidebar({
       }`}
     >
       {/* Account controls */}
-      <div className="mb-6 border-b border-[#34363b] pb-6">
+      <div
+        className={`mb-6 border-b pb-6 ${
+          darkMode ? "border-[#34363b]" : "border-gray-200"
+        }`}
+      >
         <div className="flex min-w-0 items-center justify-between gap-2">
           {isLoading ? (
             <span className="text-sm text-gray-500">Loading...</span>
