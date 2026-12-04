@@ -12,6 +12,7 @@ function Favorites({
   toggleFavorite,
   darkMode,
   setSelectedGame,
+  gridSize,
 }) {
   const favoriteGames = games.filter((game) => favorites.includes(game.id));
 
@@ -90,6 +91,7 @@ function Favorites({
           favorites={favorites}
           toggleFavorite={toggleFavorite}
           setSelectedGame={setSelectedGame}
+          gridSize={gridSize}
         />
       )}
     </>

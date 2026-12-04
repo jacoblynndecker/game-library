@@ -10,6 +10,7 @@ function GameGrid({
   favorites,
   setSelectedGame,
   toggleFavorite,
+  gridSize = "medium",
   emptyMessage = "No games found. Try adjusting your search or filters.",
 }) {
   const [currentPage, setCurrentPage] = useState(1);
@@ -18,7 +19,7 @@ function GameGrid({
     setCurrentPage(1);
   }, [filteredGames]);
 
-  const cardsPerPage = 12;
+  const cardsPerPage = 24;
   const totalPages = Math.ceil(filteredGames.length / cardsPerPage);
 
   const startIndex = (currentPage - 1) * cardsPerPage;
@@ -26,6 +27,14 @@ function GameGrid({
     startIndex,
     startIndex + cardsPerPage,
   );
+
+  const gridSizeClasses = {
+    small: "grid-cols-[repeat(auto-fill,minmax(min(100%,220px),1fr))]",
+    medium: "grid-cols-[repeat(auto-fill,minmax(min(100%,290px),1fr))]",
+    large: "grid-cols-[repeat(auto-fill,minmax(min(100%,360px),1fr))]",
+  };
+
+  const gridClass = gridSizeClasses[gridSize] || gridSizeClasses.medium;
 
   return (
     <>
@@ -58,7 +67,7 @@ function GameGrid({
       {!loading && !error && (
         <section
           style={{ overflowAnchor: "none" }}
-          className="mt-6 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3"
+          className={`mt-6 grid ${gridClass} gap-x-6 gap-y-8`}
         >
           {currentGames.map((game) => (
             <GameCard

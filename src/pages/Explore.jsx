@@ -14,6 +14,7 @@ function Explore({
   toggleFavorite,
   darkMode,
   setSelectedGame,
+  gridSize,
 }) {
   // Search and genre filter state
   const [searchTerm, setSearchTerm] = useState("");
@@ -70,7 +71,6 @@ function Explore({
         resetFilters={resetFilters}
       />
 
-      {/* Display result count */}
       {!loading && !error && (
         <p
           className={`mt-4 text-sm ${
@@ -90,6 +90,7 @@ function Explore({
         favorites={favorites}
         toggleFavorite={toggleFavorite}
         setSelectedGame={setSelectedGame}
+        gridSize={gridSize}
       />
     </>
   );

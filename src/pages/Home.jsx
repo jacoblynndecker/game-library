@@ -2,6 +2,8 @@ import GameCard from "../components/GameCard";
 
 import { Link } from "react-router-dom";
 
+import { ArrowRight } from "lucide-react";
+
 function Home({
   games,
   loading,
@@ -10,7 +12,17 @@ function Home({
   toggleFavorite,
   darkMode,
   setSelectedGame,
+  gridSize,
 }) {
+
+  const cardWidthClasses = {
+    small: "w-[220px]",
+    medium: "w-[290px]",
+    large: "w-[360px]",
+  };
+
+  const cardWidth = cardWidthClasses[gridSize] || cardWidthClasses.medium;
+
   return (
     <section>
       {/* Welcome message and link to the game catalog */}
@@ -59,6 +71,14 @@ function Home({
               Based on IGDB rating counts
             </p>
           </div>
+
+          <Link
+            to="/explore"
+            className="mb-1 inline-flex items-center gap-2 text-sm font-semibold text-violet-500 transition-colors hover:text-violet-400"
+          >
+            View All Games
+            <ArrowRight size={16} />
+          </Link>
         </div>
 
         {loading && (
@@ -78,7 +98,7 @@ function Home({
             }`}
           >
             {games.slice(0, 8).map((game) => (
-              <div key={game.id} className="w-64 shrink-0">
+              <div key={game.id} className={`${cardWidth} shrink-0`}>
                 <GameCard
                   title={game.title}
                   genre={game.genre}

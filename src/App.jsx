@@ -32,6 +32,15 @@ function App() {
     return localStorage.getItem("darkMode") === "true";
   });
 
+  // Grid size preference, initialized from localStorage
+  const [gridSize, setGridSize] = useState(() => {
+    const savedGridSize = localStorage.getItem("gridSize");
+
+    return ["small", "medium", "large"].includes(savedGridSize)
+      ? savedGridSize
+      : "medium";
+  });
+
   // Fetch game data when the app first loads
   useEffect(() => {
     async function fetchGames() {
@@ -61,6 +70,11 @@ function App() {
     localStorage.setItem("darkMode", darkMode);
   }, [darkMode]);
 
+  // Save grid size preference whenever it changes
+  useEffect(() => {
+    localStorage.setItem("gridSize", gridSize);
+  }, [gridSize]);
+
   // Save favorites whenever the favorites list changes
   useEffect(() => {
     localStorage.setItem("favorites", JSON.stringify(favorites));
@@ -84,11 +98,13 @@ function App() {
         darkMode={darkMode}
         onToggleDarkMode={() => setDarkMode((prev) => !prev)}
         onNavigate={() => setSelectedGame(null)}
+        gridSize={gridSize}
+        setGridSize={setGridSize}
       />
 
       {/* Main page content */}
       <main className="min-w-0 flex-1">
-        <div className="mx-auto max-w-7xl px-8 py-10">
+        <div className="w-full px-4 py-6 sm:px-6 sm:py-8 lg:px-8 xl:px-10">
           {selectedGame ? (
             // Display the selected game's details
             <GameDetails
@@ -111,6 +127,7 @@ function App() {
                     toggleFavorite={toggleFavorite}
                     darkMode={darkMode}
                     setSelectedGame={setSelectedGame}
+                    gridSize={gridSize}
                   />
                 }
               />
@@ -127,6 +144,8 @@ function App() {
                     toggleFavorite={toggleFavorite}
                     darkMode={darkMode}
                     setSelectedGame={setSelectedGame}
+                    gridSize={gridSize}
+                    setGridSize={setGridSize}
                   />
                 }
               />
@@ -141,6 +160,8 @@ function App() {
                     toggleFavorite={toggleFavorite}
                     darkMode={darkMode}
                     setSelectedGame={setSelectedGame}
+                    gridSize={gridSize}
+                    setGridSize={setGridSize}
                   />
                 }
               />

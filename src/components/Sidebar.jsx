@@ -1,15 +1,17 @@
 import { NavLink } from "react-router-dom";
-import {
-  Home,
-  Compass,
-  Library,
-  Heart,
-  Gamepad2,
-  Moon,
-  Sun,
-} from "lucide-react";
+import { Home, Compass, Library, Heart, Moon, Sun } from "lucide-react";
 
-function Sidebar({ darkMode, onToggleDarkMode, onNavigate }) {
+import GridSizeSelector from "./GridSizeSelector";
+
+import gameLibraryLogo from "../assets/game-library-logo.png";
+
+function Sidebar({
+  darkMode,
+  onToggleDarkMode,
+  onNavigate,
+  gridSize,
+  setGridSize,
+}) {
   return (
     <aside
       className={`sticky top-0 flex h-screen w-64 shrink-0 flex-col border-r p-6 transition-colors ${
@@ -18,24 +20,13 @@ function Sidebar({ darkMode, onToggleDarkMode, onNavigate }) {
           : "border-gray-200 bg-white text-gray-900"
       }`}
     >
-      {/* Application branding */}
-      <div className="mb-10 flex items-center gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-600">
-          <Gamepad2 size={24} className="text-white" />
-        </div>
-
-        <div>
-          <h1
-            className={`text-lg font-bold ${darkMode ? "text-white" : "text-gray-900"}`}
-          >
-            Game Library
-          </h1>
-          <p
-            className={`text-xs ${darkMode ? "text-gray-400" : "text-gray-500"}`}
-          >
-            Your personal collection
-          </p>
-        </div>
+      {/* Application logo */}
+      <div className="mb-8">
+        <img
+          src={gameLibraryLogo}
+          alt="App logo"
+          className="h-12 w-12 object-contain"
+        />
       </div>
 
       {/* Discover navigation */}
@@ -149,8 +140,9 @@ function Sidebar({ darkMode, onToggleDarkMode, onNavigate }) {
         {/* Dark mode toggle */}
         <button
           type="button"
+          aria-label={`Switch to ${darkMode ? "light" : "dark"} mode`}
           onClick={onToggleDarkMode}
-          className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+          className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-200 hover:opacity-80 ${
             darkMode
               ? "text-gray-400 hover:bg-[#2b2d31] hover:text-white"
               : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
@@ -163,17 +155,34 @@ function Sidebar({ darkMode, onToggleDarkMode, onNavigate }) {
 
           {/* Toggle indicator */}
           <span
-            className={`relative h-5 w-9 rounded-full transition-colors ${
-              darkMode ? "bg-violet-600" : "bg-gray-400"
+            className={`relative h-5 w-9 rounded-full transition-colors duration-200 ${
+              darkMode ? "bg-violet-600" : "bg-gray-300"
             }`}
           >
             <span
-              className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white transition-transform ${
+              className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-200 ${
                 darkMode ? "translate-x-4" : "translate-x-0"
               }`}
             />
           </span>
         </button>
+
+        {/* Game grid size selector */}
+        <div className="mt-5 px-3">
+          <p
+            className={`mb-3 text-sm font-medium ${
+              darkMode ? "text-gray-400" : "text-gray-600"
+            }`}
+          >
+            Grid Size
+          </p>
+
+          <GridSizeSelector
+            gridSize={gridSize}
+            onGridSizeChange={setGridSize}
+            darkMode={darkMode}
+          />
+        </div>
       </div>
     </aside>
   );
