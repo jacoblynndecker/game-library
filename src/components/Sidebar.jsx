@@ -1,8 +1,19 @@
 import { NavLink } from "react-router-dom";
-import { Home, Compass, Library, Heart, Moon, Sun } from "lucide-react";
+import {
+  Home,
+  Compass,
+  Library,
+  Heart,
+  Moon,
+  Sun,
+  LogIn,
+  LogOut,
+  UserRound,
+} from "lucide-react";
+
+import { useAuth0 } from "@auth0/auth0-react";
 
 import GridSizeSelector from "./GridSizeSelector";
-
 import gameLibraryLogo from "../assets/game-library-logo.png";
 
 function Sidebar({
@@ -12,6 +23,9 @@ function Sidebar({
   gridSize,
   setGridSize,
 }) {
+  const { isLoading, isAuthenticated, user, loginWithRedirect, logout } =
+    useAuth0();
+
   return (
     <aside
       className={`sticky top-0 flex h-screen w-64 shrink-0 flex-col border-r p-6 transition-colors ${
@@ -20,13 +34,77 @@ function Sidebar({
           : "border-gray-200 bg-white text-gray-900"
       }`}
     >
-      {/* Application logo */}
-      <div className="mb-8">
+      {/* Logo and account controls */}
+      <div className="mb-8 flex items-center justify-between gap-2">
         <img
           src={gameLibraryLogo}
-          alt="App logo"
-          className="h-12 w-12 object-contain"
+          alt="Game Library Logo"
+          className="h-12 w-12 shrink-0 object-contain"
         />
+
+        <div className="flex min-w-0 flex-col items-end gap-1">
+          {isLoading ? (
+            <span className="text-xs text-gray-500">Loading...</span>
+          ) : isAuthenticated ? (
+            <>
+              <span
+                className={`max-w-full truncate text-xs font-medium ${
+                  darkMode ? "text-gray-300" : "text-gray-700"
+                }`}
+              >
+                {user?.name || user?.email || "Account"}
+              </span>
+
+              <button
+                type="button"
+                onClick={() =>
+                  logout({
+                    logoutParams: {
+                      returnTo: window.location.origin,
+                    },
+                  })
+                }
+                className={`flex items-center gap-1 text-xs font-medium transition-colors ${
+                  darkMode
+                    ? "text-gray-400 hover:text-white"
+                    : "text-gray-600 hover:text-gray-900"
+                }`}
+              >
+                <LogOut size={14} />
+                Log Out
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => loginWithRedirect()}
+                className="flex items-center gap-1 rounded-md bg-violet-600 px-2.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-violet-700"
+              >
+                <LogIn size={14} />
+                Log In
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  loginWithRedirect({
+                    authorizationParams: {
+                      screen_hint: "signup",
+                    },
+                  })
+                }
+                className={`text-xs font-medium transition-colors ${
+                  darkMode
+                    ? "text-gray-400 hover:text-white"
+                    : "text-gray-600 hover:text-gray-900"
+                }`}
+              >
+                Sign Up
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
       {/* Discover navigation */}
