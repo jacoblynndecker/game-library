@@ -1,8 +1,19 @@
 import { NavLink } from "react-router-dom";
-import { Home, Compass, Library, Heart, Moon, Sun } from "lucide-react";
+import {
+  Home,
+  Compass,
+  Library,
+  Heart,
+  Moon,
+  Sun,
+  LogIn,
+  LogOut,
+  UserRound,
+} from "lucide-react";
+
+import { useAuth0 } from "@auth0/auth0-react";
 
 import GridSizeSelector from "./GridSizeSelector";
-
 import gameLibraryLogo from "../assets/game-library-logo.png";
 
 function Sidebar({
@@ -12,6 +23,9 @@ function Sidebar({
   gridSize,
   setGridSize,
 }) {
+  const { isLoading, isAuthenticated, user, loginWithRedirect, logout } =
+    useAuth0();
+
   return (
     <aside
       className={`sticky top-0 flex h-screen w-64 shrink-0 flex-col border-r p-6 transition-colors ${
@@ -20,13 +34,79 @@ function Sidebar({
           : "border-gray-200 bg-white text-gray-900"
       }`}
     >
-      {/* Application logo */}
-      <div className="mb-8">
-        <img
-          src={gameLibraryLogo}
-          alt="App logo"
-          className="h-12 w-12 object-contain"
-        />
+      {/* Account controls */}
+      <div className="mb-6 border-b border-[#34363b] pb-6">
+        <div className="flex min-w-0 items-center justify-between gap-2">
+          {isLoading ? (
+            <span className="text-sm text-gray-500">Loading...</span>
+          ) : isAuthenticated ? (
+            <>
+              <div className="flex min-w-0 items-center gap-2">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet-500/15 text-violet-400">
+                  <UserRound size={17} />
+                </div>
+
+                <span
+                  className={`min-w-0 text-sm font-semibold ${
+                    darkMode ? "text-gray-200" : "text-gray-800"
+                  }`}
+                >
+                  {user?.name || user?.email || "Account"}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  logout({
+                    logoutParams: {
+                      returnTo: window.location.origin,
+                    },
+                  })
+                }
+                aria-label="Log out"
+                title="Log Out"
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                  darkMode
+                    ? "border-[#34363b] text-gray-400 hover:border-violet-500 hover:text-violet-400"
+                    : "border-gray-300 text-gray-500 hover:border-violet-400 hover:text-violet-700"
+                }`}
+              >
+                <LogOut size={15} />
+              </button>
+            </>
+          ) : (
+            <div className="flex flex-1 gap-2">
+              <button
+                type="button"
+                onClick={() => loginWithRedirect()}
+                className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-violet-600 px-3 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-violet-700"
+              >
+                <LogIn size={15} />
+                Log In
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  loginWithRedirect({
+                    authorizationParams: {
+                      screen_hint: "signup",
+                    },
+                  })
+                }
+                className={`flex flex-1 items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition-colors ${
+                  darkMode
+                    ? "border-[#34363b] text-gray-300 hover:border-violet-500 hover:bg-[#1e1f22] hover:text-violet-400"
+                    : "border-gray-300 text-gray-700 hover:border-violet-400 hover:bg-violet-50 hover:text-violet-700"
+                }`}
+              >
+                <UserRound size={15} />
+                Sign Up
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Discover navigation */}
