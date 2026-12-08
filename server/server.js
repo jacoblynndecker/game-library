@@ -1,6 +1,7 @@
 // Import dependencies
 import express from "express";
 import "dotenv/config";
+import pool from "./db.js";
 
 // Initialize Express app
 const app = express();
