@@ -13,6 +13,7 @@ function Home({
   darkMode,
   setSelectedGame,
   gridSize,
+  displayName,
 }) {
 
   const cardWidthClasses = {
@@ -31,7 +32,11 @@ function Home({
           darkMode ? "bg-[#1e1f22] text-white" : "bg-white text-gray-900"
         }`}
       >
-        <h1 className="text-3xl font-bold">Welcome to Game Library</h1>
+        <h1 className="text-3xl font-bold">
+          {displayName
+            ? `Welcome back, ${displayName}`
+            : "Welcome to Game Library"}
+        </h1>
 
         <p
           className={`mt-3 max-w-2xl ${

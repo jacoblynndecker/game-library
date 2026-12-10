@@ -74,9 +74,9 @@ CREATE TABLE IF NOT EXISTS user_favorites (
 CREATE TABLE IF NOT EXISTS user_settings (
     user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
     dark_mode BOOLEAN NOT NULL DEFAULT FALSE,
-    grid_size INTEGER NOT NULL DEFAULT 3,
+    grid_size TEXT NOT NULL DEFAULT 'medium',
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
     CONSTRAINT valid_grid_size
-        CHECK (grid_size > 0)
+        CHECK (grid_size IN ('small', 'medium', 'large'))
 );

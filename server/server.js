@@ -2,9 +2,155 @@
 import express from "express";
 import "dotenv/config";
 import pool from "./db.js";
+import { auth } from "express-oauth2-jwt-bearer";
 
 // Initialize Express app
 const app = express();
+app.use(express.json());
+
+// Verify Auth0 access tokens on protected routes
+const checkJwt = auth({
+  audience: process.env.AUTH0_AUDIENCE,
+  issuerBaseURL: `https://${process.env.AUTH0_DOMAIN}/`,
+  tokenSigningAlg: "RS256",
+});
+
+// Get or create the authenticated user's profile
+app.get("/api/me", checkJwt, async (req, res) => {
+  try {
+    const payload = req.auth.payload;
+
+    // Get verified identity claims from Auth0
+    const auth0Id = payload.sub;
+    const email = payload["https://game-library-api/email"];
+    const displayName = payload["https://game-library-api/display_name"];
+
+    if (!auth0Id || !email) {
+      return res.status(400).json({
+        error: "Missing user information from Auth0",
+      });
+    }
+
+    // Create the user if they don't exist, otherwise update their profile
+    const result = await pool.query(
+      `INSERT INTO users (auth0_id, email, display_name)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (auth0_id)
+       DO UPDATE SET
+        email = EXCLUDED.email,
+        display_name = COALESCE(EXCLUDED.display_name, users.display_name)
+       RETURNING id, auth0_id, email, display_name, created_at`,
+       [auth0Id, email, displayName ?? null]
+    );
+
+    res.json(result.rows[0]);
+  } catch (error) {
+    console.error("Error retrieving user profile:", error.message);
+
+    res.status(500).json({
+      error: "Unable to retrieve user profile",
+    });
+  }
+});
+
+// Retrieve the database user associated with the authenticated Auth0 account
+async function getUserId(req, res, next) {
+  try {
+    const auth0Id = req.auth.payload.sub;
+
+    const result = await pool.query(
+      "SELECT id FROM users WHERE auth0_id = $1",
+      [auth0Id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        error: "User profile not found",
+      });
+    }
+
+    req.userId = result.rows[0].id;
+
+    next();
+  } catch (error) {
+    console.error("Error retrieving user ID:", error.message);
+
+    res.status(500).json({
+      error: "Unable to retrieve user",
+    });
+  }
+}
+
+// Get the authenticated user's settings
+app.get("/api/settings", checkJwt, getUserId, async (req, res) => {
+  try {
+    // Create default settings if they don't exist
+    const insertResult = await pool.query(
+      `INSERT INTO user_settings (user_id)
+       VALUES ($1)
+       ON CONFLICT (user_id) DO NOTHING
+       RETURNING user_id`,
+       [req.userId]
+    );
+
+    // Retrieve the user's settings
+    const result = await pool.query(
+      `SELECT dark_mode, grid_size
+       FROM user_settings
+       WHERE user_id = $1`,
+       [req.userId]
+    );
+
+    res.json({
+      ...result.rows[0],
+      is_new: insertResult.rowCount > 0,
+    });
+  } catch (error) {
+    console.error("Error retrieving user settings:", error.message);
+
+    res.status(500).json({
+      error: "Unable to retrieve user settings",
+    });
+  }
+});
+
+// Update the authenticated user's settings
+app.put("/api/settings", checkJwt, getUserId, async (req, res) => {
+  try {
+    const { darkMode, gridSize } = req.body;
+
+    // Validate the submitted settings
+    if (
+      typeof darkMode !== "boolean" ||
+      !["small", "medium", "large"].includes(gridSize)
+    ) {
+      return res.status(400).json({
+        error: "Invalid settings provided",
+      });
+    }
+
+    // Update the user's settings in the database
+    const result = await pool.query(
+      `INSERT INTO user_settings (user_id, dark_mode, grid_size)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (user_id)
+       DO UPDATE SET
+         dark_mode = EXCLUDED.dark_mode,
+         grid_size = EXCLUDED.grid_size,
+         updated_at = NOW()
+       RETURNING dark_mode, grid_size`,
+      [req.userId, darkMode, gridSize]
+    );
+
+    res.json(result.rows[0]);
+  } catch (error) {
+    console.error("Error updating user settings:", error.message);
+
+    res.status(500).json({
+      error: "Unable to update user settings",
+    });
+  }
+});
 
 // Store Twitch access token in memory
 let accessToken = null;

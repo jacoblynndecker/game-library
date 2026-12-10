@@ -1,4 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+
+import { useAuth0 } from "@auth0/auth0-react";
 
 import Sidebar from "./components/Sidebar";
 import GameDetails from "./components/GameDetails";
@@ -12,6 +14,107 @@ import Explore from "./pages/Explore";
 import Favorites from "./pages/Favorites";
 
 function App() {
+  // Auth0 authentication information
+  const {
+    isLoading: authLoading,
+    isAuthenticated,
+    getAccessTokenSilently,
+  } = useAuth0();
+
+  // Authenticated user's database profile
+  const [profile, setProfile] = useState(null);
+
+  // Track which user's settings have already been loaded
+  const settingsLoadedForUser = useRef(null);
+
+  // Fetch the authenticated user's profile from the backend
+  useEffect(() => {
+    async function fetchProfile() {
+      try {
+        const token = await getAccessTokenSilently();
+
+        const response = await fetch("/api/me", {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch user profile");
+        }
+
+        const data = await response.json();
+
+        setProfile(data);
+      } catch (error) {
+        console.error("Error fetching user profile:", error);
+        setProfile(null);
+      }
+    }
+
+    if (!authLoading && isAuthenticated) {
+      fetchProfile();
+    } else if (!authLoading && !isAuthenticated) {
+      setProfile(null);
+    }
+  }, [authLoading, isAuthenticated, getAccessTokenSilently]);
+
+  // Fetch the authenticated user's settings from Neon
+  useEffect(() => {
+    async function fetchSettings() {
+      try {
+        const token = await getAccessTokenSilently();
+
+        const response = await fetch("/api/settings", {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch user settings");
+        }
+
+        const data = await response.json();
+
+        // If this is a new settings record, migrate local preferences
+        if (data.is_new) {
+          const updateResponse = await fetch("/api/settings", {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+              darkMode,
+              gridSize,
+            }),
+          });
+
+          if (!updateResponse.ok) {
+            throw new Error("Failed to migrate user settings");
+          }
+        } else {
+          // Otherwise, use the settings already saved in Neon
+          setDarkMode(data.dark_mode);
+          setGridSize(data.grid_size);
+        }
+
+        settingsLoadedForUser.current = profile.id;
+      } catch (error) {
+        console.error("Error fetching user settings:", error);
+      }
+    }
+
+    if (!authLoading && isAuthenticated && profile?.id) {
+      if (settingsLoadedForUser.current !== profile.id) {
+        fetchSettings();
+      }
+    } else if (!authLoading && !isAuthenticated) {
+      settingsLoadedForUser.current = null;
+    }
+  }, [authLoading, isAuthenticated, profile, getAccessTokenSilently]);
+
   // Shared Game data
   const [games, setGames] = useState([]);
 
@@ -75,6 +178,44 @@ function App() {
     localStorage.setItem("gridSize", gridSize);
   }, [gridSize]);
 
+  // Save settings to Neon whenever they change
+  useEffect(() => {
+    async function saveSettings() {
+      try {
+        const token = await getAccessTokenSilently();
+
+        const response = await fetch("/api/settings", {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            darkMode,
+            gridSize,
+          }),
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to save user settings");
+        }
+
+        console.log("Settings saved to Neon");
+      } catch (error) {
+        console.error("Error saving user settings:", error);
+      }
+    }
+
+    // Only save after this user's settings have finished loading
+    if (
+      isAuthenticated &&
+      profile?.id &&
+      settingsLoadedForUser.current === profile.id
+    ) {
+      saveSettings();
+    }
+  }, [darkMode, gridSize, isAuthenticated, profile, getAccessTokenSilently]);
+
   // Save favorites whenever the favorites list changes
   useEffect(() => {
     localStorage.setItem("favorites", JSON.stringify(favorites));
@@ -128,6 +269,7 @@ function App() {
                     darkMode={darkMode}
                     setSelectedGame={setSelectedGame}
                     gridSize={gridSize}
+                    displayName={profile?.display_name}
                   />
                 }
               />
