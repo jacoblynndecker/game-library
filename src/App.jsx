@@ -177,15 +177,19 @@ function App() {
     fetchGames();
   }, []);
 
-  // Save dark mode preference whenever it changes
+  // Save dark mode preference for guests only
   useEffect(() => {
-    localStorage.setItem("darkMode", darkMode);
-  }, [darkMode]);
+    if (!authLoading && !isAuthenticated && !wasAuthenticated.current) {
+      localStorage.setItem("darkMode", darkMode);
+    }
+  }, [darkMode, authLoading, isAuthenticated]);
 
-  // Save grid size preference whenever it changes
+  // Save grid size preference for guests only
   useEffect(() => {
-    localStorage.setItem("gridSize", gridSize);
-  }, [gridSize]);
+    if (!authLoading && !isAuthenticated && !wasAuthenticated.current) {
+      localStorage.setItem("gridSize", gridSize);
+    }
+  }, [gridSize, authLoading, isAuthenticated]);
 
   // Save settings to Neon whenever they change
   useEffect(() => {
@@ -275,9 +279,21 @@ function App() {
     if (wasAuthenticated.current) {
       wasAuthenticated.current = false;
 
+      // Restore guest favorites
       const savedFavorites = localStorage.getItem("favorites");
-
       setFavorites(savedFavorites ? JSON.parse(savedFavorites) : []);
+
+      // Restore guest settings
+      const savedDarkMode = localStorage.getItem("darkMode");
+      const savedGridSize = localStorage.getItem("gridSize");
+
+      setDarkMode(savedDarkMode === "true");
+
+      setGridSize(
+        ["small", "medium", "large"].includes(savedGridSize)
+          ? savedGridSize
+          : "medium",
+      );
 
       favoritesLoadedForUser.current = null;
       return;
