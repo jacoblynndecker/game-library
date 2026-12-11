@@ -513,7 +513,13 @@ function App() {
 
       {/* Main page content */}
       <main className="min-w-0 flex-1">
-        <div className="w-full px-4 py-6 sm:px-6 sm:py-8 lg:px-8 xl:px-10">
+        <div
+          className={
+            selectedGame
+              ? "w-full"
+              : "w-full px-4 py-6 sm:px-6 sm:py-8 lg:px-8 xl:px-10"
+          }
+        >
           {selectedGame ? (
             detailsLoading ? (
               <div className="flex min-h-[400px] items-center justify-center">
@@ -535,6 +541,8 @@ function App() {
                 game={gameDetails}
                 onBack={() => setSelectedGame(null)}
                 darkMode={darkMode}
+                isFavorite={favorites.includes(gameDetails.id)}
+                onToggleFavorite={() => toggleFavorite(gameDetails.id)}
               />
             ) : null
           ) : (
