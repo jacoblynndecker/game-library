@@ -27,6 +27,15 @@ function App() {
   // Track which user's settings have already been loaded
   const settingsLoadedForUser = useRef(null);
 
+  // Track which user's favorites have already been loaded
+  const favoritesLoadedForUser = useRef(null);
+
+  // Track the favorites currently synchronized with Neon
+  const favoritesSyncedWithNeon = useRef(null);
+
+  // Track whether the user was previously authenticated
+  const wasAuthenticated = useRef(isAuthenticated);
+
   // Fetch the authenticated user's profile from the backend
   useEffect(() => {
     async function fetchProfile() {
@@ -216,10 +225,67 @@ function App() {
     }
   }, [darkMode, gridSize, isAuthenticated, profile, getAccessTokenSilently]);
 
-  // Save favorites whenever the favorites list changes
+  // Fetch the authenticated user's favorites from Neon
   useEffect(() => {
+    async function fetchFavorites() {
+      try {
+        const token = await getAccessTokenSilently();
+
+        const response = await fetch("/api/favorites", {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch user favorites");
+        }
+
+        const data = await response.json();
+
+        // Track the favorites loaded from Neon
+        favoritesSyncedWithNeon.current = JSON.stringify(data.favorites);
+
+        // Update React state with the favorites from Neon
+        setFavorites(data.favorites);
+
+        favoritesLoadedForUser.current = profile.id;
+      } catch (error) {
+        console.error("Error fetching user favorites:", error);
+      }
+    }
+
+    if (!authLoading && isAuthenticated && profile?.id) {
+      if (favoritesLoadedForUser.current !== profile.id) {
+        fetchFavorites();
+      }
+    } else if (!authLoading && !isAuthenticated) {
+      favoritesLoadedForUser.current = null;
+    }
+  }, [authLoading, isAuthenticated, profile, getAccessTokenSilently]);
+
+  // Save guest favorites to localStorage and restore them on logout
+  useEffect(() => {
+    if (isAuthenticated) {
+      wasAuthenticated.current = true;
+      return;
+    }
+
+    // Detect when the user logs out
+    if (wasAuthenticated.current) {
+      wasAuthenticated.current = false;
+
+      const savedFavorites = localStorage.getItem("favorites");
+
+      setFavorites(savedFavorites ? JSON.parse(savedFavorites) : []);
+
+      favoritesLoadedForUser.current = null;
+      return;
+    }
+
+    // Save favorites only when using the app as a guest
     localStorage.setItem("favorites", JSON.stringify(favorites));
-  }, [favorites]);
+  }, [favorites, isAuthenticated]);
 
   // Add or remove a game from the favorites list
   function toggleFavorite(gameId) {
@@ -229,6 +295,43 @@ function App() {
         : [...prevFavorites, gameId],
     );
   }
+
+  // Save the authenticated user's favorites to Neon
+  useEffect(() => {
+    async function saveFavorites() {
+      try {
+        const token = await getAccessTokenSilently();
+
+        const response = await fetch("/api/favorites", {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ favorites }),
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to save user favorites");
+        }
+
+        favoritesSyncedWithNeon.current = JSON.stringify(favorites);
+
+        console.log("Favorites saved to Neon");
+      } catch (error) {
+        console.error("Error saving user favorites:", error);
+      }
+    }
+
+    if (
+      isAuthenticated &&
+      profile?.id &&
+      favoritesLoadedForUser.current === profile.id &&
+      favoritesSyncedWithNeon.current !== JSON.stringify(favorites)
+    ) {
+      saveFavorites();
+    }
+  }, [favorites, isAuthenticated, profile, getAccessTokenSilently]);
 
   return (
     <div

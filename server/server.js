@@ -152,6 +152,108 @@ app.put("/api/settings", checkJwt, getUserId, async (req, res) => {
   }
 });
 
+// Get the authenticated user's favorites from Neon
+app.get("/api/favorites", checkJwt, getUserId, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT igdb_game_id
+       FROM user_favorites
+       WHERE user_id = $1
+       ORDER BY added_at ASC`,
+       [req.userId]
+    );
+
+    res.json({
+      favorites: result.rows.map((row) => row.igdb_game_id),
+    });
+  } catch (error) {
+    console.error("Error retrieving user favorites:", error.message);
+
+    res.status(500).json({
+      error: "Unable to retrieve user favorites",
+    });
+  }
+});
+
+
+// Update the authenticated user's favorites in Neon
+app.put("/api/favorites", checkJwt, getUserId, async (req, res) => {
+  let client;
+
+  try {
+    const { favorites } = req.body;
+
+    // Validate the favorites array
+    if (
+      !Array.isArray(favorites) ||
+      !favorites.every((id) => Number.isInteger(id) && id > 0)
+    ) {
+      return res.status(400).json({
+        error: "Invalid favorites provided",
+      });
+    }
+
+    // Remove duplicate game IDs
+    const uniqueFavorites = [...new Set(favorites)];
+
+    // Get a database connection for the transaction
+    client = await pool.connect();
+
+    // Start the transaction
+    await client.query("BEGIN");
+
+    // Remove the user's existing favorites
+    await client.query(
+      "DELETE FROM user_favorites WHERE user_id = $1",
+      [req.userId]
+    );
+
+    // Insert the updated favorites
+    if (uniqueFavorites.length > 0) {
+      const values = [];
+
+      const placeholders = uniqueFavorites.map((gameId, index) => {
+        values.push(req.userId, gameId);
+
+        return `($${index * 2 + 1}, $${index * 2 + 2})`;
+      });
+
+      await client.query(
+        `INSERT INTO user_favorites (user_id, igdb_game_id)
+         VALUES ${placeholders.join(", ")}`,
+        values
+      );
+    }
+
+    // Commit the transaction
+    await client.query("COMMIT");
+
+    res.json({
+      favorites: uniqueFavorites,
+    });
+  } catch (error) {
+    // Roll back the transaction if something fails
+    if (client) {
+      try {
+        await client.query("ROLLBACK");
+      } catch (rollbackError) {
+        console.error("Transaction rollback failed:", rollbackError.message);
+      }
+    }
+
+    console.error("Error updating user favorites:", error.message);
+
+    res.status(500).json({
+      error: "Unable to update user favorites",
+    });
+  } finally {
+    // Release the database connection
+    if (client) {
+      client.release();
+    }
+  }
+});
+
 // Store Twitch access token in memory
 let accessToken = null;
 let tokenExpiration = null;
