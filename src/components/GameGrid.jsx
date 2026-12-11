@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+
+import { useState } from "react";
 
 import GameCard from "./GameCard";
 
@@ -15,14 +16,16 @@ function GameGrid({
 }) {
   const [currentPage, setCurrentPage] = useState(1);
 
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [filteredGames]);
-
   const cardsPerPage = 24;
   const totalPages = Math.ceil(filteredGames.length / cardsPerPage);
 
-  const startIndex = (currentPage - 1) * cardsPerPage;
+  // Keep the current page within the available page range
+  const safeCurrentPage = Math.min(
+    currentPage,
+    Math.max(totalPages, 1),
+  );
+
+  const startIndex = (safeCurrentPage - 1) * cardsPerPage;
   const currentGames = filteredGames.slice(
     startIndex,
     startIndex + cardsPerPage,
@@ -89,10 +92,10 @@ function GameGrid({
         <div className="mt-8 flex items-center justify-center gap-4">
           <button
             type="button"
-            onClick={() => setCurrentPage((page) => page - 1)}
-            disabled={currentPage === 1}
+            onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+            disabled={safeCurrentPage === 1}
             className={`w-28 rounded-lg px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${
-              currentPage === 1
+              safeCurrentPage === 1
                 ? darkMode
                   ? "cursor-not-allowed bg-[#1e1f22] text-gray-600"
                   : "cursor-not-allowed bg-gray-100 text-gray-400"
@@ -109,15 +112,17 @@ function GameGrid({
               darkMode ? "text-gray-300" : "text-gray-700"
             }`}
           >
-            Page {currentPage} of {totalPages}
+            Page {safeCurrentPage} of {totalPages}
           </span>
 
           <button
             type="button"
-            onClick={() => setCurrentPage((page) => page + 1)}
-            disabled={currentPage === totalPages}
+            onClick={() =>
+              setCurrentPage((page) => Math.min(totalPages, page + 1))
+            }
+            disabled={safeCurrentPage === totalPages}
             className={`w-28 rounded-lg px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${
-              currentPage === totalPages
+              safeCurrentPage === totalPages
                 ? darkMode
                   ? "cursor-not-allowed bg-[#1e1f22] text-gray-600"
                   : "cursor-not-allowed bg-gray-100 text-gray-400"
