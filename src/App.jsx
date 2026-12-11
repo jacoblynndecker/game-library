@@ -90,6 +90,11 @@ function App() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
+  // Detailed game data and its loading/error states
+  const [gameDetails, setGameDetails] = useState(null);
+  const [detailsLoading, setDetailsLoading] = useState(false);
+  const [detailsError, setDetailsError] = useState("");
+
   // Control when the loading screen becomes visible
   const [showLoadingScreen, setShowLoadingScreen] = useState(false);
 
@@ -205,6 +210,52 @@ function App() {
 
     fetchGames();
   }, []);
+
+  // Fetch detailed information when a game is selected
+  useEffect(() => {
+    if (!selectedGame) {
+      setGameDetails(null);
+      setDetailsError("");
+      return;
+    }
+
+    const controller = new AbortController();
+
+    async function fetchGameDetails() {
+      setDetailsLoading(true);
+      setDetailsError("");
+      setGameDetails(null);
+
+      try {
+        const response = await fetch(`/api/games/${selectedGame.id}`, {
+          signal: controller.signal,
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch game details");
+        }
+
+        const data = await response.json();
+
+        setGameDetails(data);
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          console.error("Error fetching game details:", error);
+          setDetailsError("Unable to load game details. Please try again.");
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setDetailsLoading(false);
+        }
+      }
+    }
+
+    fetchGameDetails();
+
+    return () => {
+      controller.abort();
+    };
+  }, [selectedGame]);
 
   // Save dark mode preference for guests only
   useEffect(() => {
@@ -464,12 +515,28 @@ function App() {
       <main className="min-w-0 flex-1">
         <div className="w-full px-4 py-6 sm:px-6 sm:py-8 lg:px-8 xl:px-10">
           {selectedGame ? (
-            // Display the selected game's details
-            <GameDetails
-              game={selectedGame}
-              onBack={() => setSelectedGame(null)}
-              darkMode={darkMode}
-            />
+            detailsLoading ? (
+              <div className="flex min-h-[400px] items-center justify-center">
+                <p className="text-gray-400">Loading game details...</p>
+              </div>
+            ) : detailsError ? (
+              <div className="flex min-h-[400px] flex-col items-center justify-center gap-4">
+                <p className="text-red-500">{detailsError}</p>
+
+                <button
+                  onClick={() => setSelectedGame(null)}
+                  className="rounded-lg bg-violet-600 px-4 py-2 text-white transition hover:bg-violet-700"
+                >
+                  Back to Games
+                </button>
+              </div>
+            ) : gameDetails ? (
+              <GameDetails
+                game={gameDetails}
+                onBack={() => setSelectedGame(null)}
+                darkMode={darkMode}
+              />
+            ) : null
           ) : (
             // Display the current application page
             <Routes>
