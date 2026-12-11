@@ -4,6 +4,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 
 import Sidebar from "./components/Sidebar";
 import GameDetails from "./components/GameDetails";
+import LoadingScreen from "./components/LoadingScreen";
 
 // React Router components
 import { Routes, Route } from "react-router-dom";
@@ -18,26 +19,30 @@ function App() {
   const {
     isLoading: authLoading,
     isAuthenticated,
+    user,
     getAccessTokenSilently,
   } = useAuth0();
 
   // Authenticated user's database profile
   const [profile, setProfile] = useState(null);
+  const [profileAuth0Id, setProfileAuth0Id] = useState(null);
 
   // Track which user's settings have already been loaded
-  const settingsLoadedForUser = useRef(null);
+  const [settingsLoadedForUser, setSettingsLoadedForUser] = useState(null);
 
   // Track which user's favorites have already been loaded
-  const favoritesLoadedForUser = useRef(null);
+  const [favoritesLoadedForUser, setFavoritesLoadedForUser] = useState(null);
 
   // Track the favorites currently synchronized with Neon
   const favoritesSyncedWithNeon = useRef(null);
 
   // Track whether the user was previously authenticated
-  const wasAuthenticated = useRef(isAuthenticated);
+  const [wasAuthenticated, setWasAuthenticated] = useState(isAuthenticated);
 
   // Fetch the authenticated user's profile from the backend
   useEffect(() => {
+    let active = true;
+
     async function fetchProfile() {
       try {
         const token = await getAccessTokenSilently();
@@ -54,19 +59,60 @@ function App() {
 
         const data = await response.json();
 
-        setProfile(data);
+        if (active) {
+          setProfile(data);
+          setProfileAuth0Id(user.sub);
+        }
       } catch (error) {
         console.error("Error fetching user profile:", error);
-        setProfile(null);
+
+        if (active) {
+          setProfile(null);
+          setProfileAuth0Id(null);
+        }
       }
     }
 
-    if (!authLoading && isAuthenticated) {
+    if (!authLoading && isAuthenticated && user?.sub) {
       fetchProfile();
-    } else if (!authLoading && !isAuthenticated) {
-      setProfile(null);
     }
-  }, [authLoading, isAuthenticated, getAccessTokenSilently]);
+
+    return () => {
+      active = false;
+    };
+  }, [authLoading, isAuthenticated, user?.sub, getAccessTokenSilently]);
+
+  // Shared Game data
+  const [games, setGames] = useState([]);
+
+  // Selected game and API loading/error state
+  const [selectedGame, setSelectedGame] = useState(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  // Control when the loading screen becomes visible
+  const [showLoadingScreen, setShowLoadingScreen] = useState(false);
+
+  // Favorites state, initialized from localStorage
+  const [favorites, setFavorites] = useState(() => {
+    const savedFavorites = localStorage.getItem("favorites");
+
+    return savedFavorites ? JSON.parse(savedFavorites) : [];
+  });
+
+  // Dark mode state, initialized from localStorage
+  const [darkMode, setDarkMode] = useState(() => {
+    return localStorage.getItem("darkMode") === "true";
+  });
+
+  // Grid size preference, initialized from localStorage
+  const [gridSize, setGridSize] = useState(() => {
+    const savedGridSize = localStorage.getItem("gridSize");
+
+    return ["small", "medium", "large"].includes(savedGridSize)
+      ? savedGridSize
+      : "medium";
+  });
 
   // Fetch the authenticated user's settings from Neon
   useEffect(() => {
@@ -109,49 +155,32 @@ function App() {
           setGridSize(data.grid_size);
         }
 
-        settingsLoadedForUser.current = profile.id;
+        setSettingsLoadedForUser(profile.id);
       } catch (error) {
         console.error("Error fetching user settings:", error);
       }
     }
 
-    if (!authLoading && isAuthenticated && profile?.id) {
-      if (settingsLoadedForUser.current !== profile.id) {
-        fetchSettings();
-      }
-    } else if (!authLoading && !isAuthenticated) {
-      settingsLoadedForUser.current = null;
+    if (
+      !authLoading &&
+      isAuthenticated &&
+      profileAuth0Id === user?.sub &&
+      profile?.id &&
+      settingsLoadedForUser !== profile.id
+    ) {
+      fetchSettings();
     }
-  }, [authLoading, isAuthenticated, profile, getAccessTokenSilently]);
-
-  // Shared Game data
-  const [games, setGames] = useState([]);
-
-  // Selected game and API loading/error state
-  const [selectedGame, setSelectedGame] = useState(null);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
-
-  // Favorites state, initialized from localStorage
-  const [favorites, setFavorites] = useState(() => {
-    const savedFavorites = localStorage.getItem("favorites");
-
-    return savedFavorites ? JSON.parse(savedFavorites) : [];
-  });
-
-  // Dark mode state, initialized from localStorage
-  const [darkMode, setDarkMode] = useState(() => {
-    return localStorage.getItem("darkMode") === "true";
-  });
-
-  // Grid size preference, initialized from localStorage
-  const [gridSize, setGridSize] = useState(() => {
-    const savedGridSize = localStorage.getItem("gridSize");
-
-    return ["small", "medium", "large"].includes(savedGridSize)
-      ? savedGridSize
-      : "medium";
-  });
+  }, [
+    authLoading,
+    isAuthenticated,
+    user?.sub,
+    profile,
+    profileAuth0Id,
+    getAccessTokenSilently,
+    darkMode,
+    gridSize,
+    settingsLoadedForUser,
+  ]);
 
   // Fetch game data when the app first loads
   useEffect(() => {
@@ -177,15 +206,19 @@ function App() {
     fetchGames();
   }, []);
 
-  // Save dark mode preference whenever it changes
+  // Save dark mode preference for guests only
   useEffect(() => {
-    localStorage.setItem("darkMode", darkMode);
-  }, [darkMode]);
+    if (!authLoading && !isAuthenticated && !wasAuthenticated) {
+      localStorage.setItem("darkMode", darkMode);
+    }
+  }, [darkMode, authLoading, isAuthenticated, wasAuthenticated]);
 
-  // Save grid size preference whenever it changes
+  // Save grid size preference for guests only
   useEffect(() => {
-    localStorage.setItem("gridSize", gridSize);
-  }, [gridSize]);
+    if (!authLoading && !isAuthenticated && !wasAuthenticated) {
+      localStorage.setItem("gridSize", gridSize);
+    }
+  }, [gridSize, authLoading, isAuthenticated, wasAuthenticated]);
 
   // Save settings to Neon whenever they change
   useEffect(() => {
@@ -208,8 +241,6 @@ function App() {
         if (!response.ok) {
           throw new Error("Failed to save user settings");
         }
-
-        console.log("Settings saved to Neon");
       } catch (error) {
         console.error("Error saving user settings:", error);
       }
@@ -218,12 +249,22 @@ function App() {
     // Only save after this user's settings have finished loading
     if (
       isAuthenticated &&
+      profileAuth0Id === user?.sub &&
       profile?.id &&
-      settingsLoadedForUser.current === profile.id
+      settingsLoadedForUser === profile.id
     ) {
       saveSettings();
     }
-  }, [darkMode, gridSize, isAuthenticated, profile, getAccessTokenSilently]);
+  }, [
+    darkMode,
+    gridSize,
+    isAuthenticated,
+    user?.sub,
+    profile,
+    profileAuth0Id,
+    getAccessTokenSilently,
+    settingsLoadedForUser,
+  ]);
 
   // Fetch the authenticated user's favorites from Neon
   useEffect(() => {
@@ -249,43 +290,77 @@ function App() {
         // Update React state with the favorites from Neon
         setFavorites(data.favorites);
 
-        favoritesLoadedForUser.current = profile.id;
+        setFavoritesLoadedForUser(profile.id);
       } catch (error) {
         console.error("Error fetching user favorites:", error);
       }
     }
 
-    if (!authLoading && isAuthenticated && profile?.id) {
-      if (favoritesLoadedForUser.current !== profile.id) {
-        fetchFavorites();
-      }
-    } else if (!authLoading && !isAuthenticated) {
-      favoritesLoadedForUser.current = null;
+    if (
+      !authLoading &&
+      isAuthenticated &&
+      profileAuth0Id === user?.sub &&
+      profile?.id &&
+      favoritesLoadedForUser !== profile.id
+    ) {
+      fetchFavorites();
     }
-  }, [authLoading, isAuthenticated, profile, getAccessTokenSilently]);
+  }, [
+    authLoading,
+    isAuthenticated,
+    user?.sub,
+    profile,
+    profileAuth0Id,
+    getAccessTokenSilently,
+    favoritesLoadedForUser,
+  ]);
 
   // Save guest favorites to localStorage and restore them on logout
   useEffect(() => {
     if (isAuthenticated) {
-      wasAuthenticated.current = true;
+      if (!wasAuthenticated) {
+        const timer = setTimeout(() => {
+          setWasAuthenticated(true);
+        }, 0);
+
+        return () => clearTimeout(timer);
+      }
+
       return;
     }
 
     // Detect when the user logs out
-    if (wasAuthenticated.current) {
-      wasAuthenticated.current = false;
+    if (wasAuthenticated) {
+      const timer = setTimeout(() => {
+        // Restore guest favorites
+        const savedFavorites = localStorage.getItem("favorites");
+        setFavorites(savedFavorites ? JSON.parse(savedFavorites) : []);
 
-      const savedFavorites = localStorage.getItem("favorites");
+        // Restore guest settings
+        const savedDarkMode = localStorage.getItem("darkMode");
+        const savedGridSize = localStorage.getItem("gridSize");
 
-      setFavorites(savedFavorites ? JSON.parse(savedFavorites) : []);
+        setDarkMode(savedDarkMode === "true");
 
-      favoritesLoadedForUser.current = null;
-      return;
+        setGridSize(
+          ["small", "medium", "large"].includes(savedGridSize)
+            ? savedGridSize
+            : "medium",
+        );
+
+        // Reset account loading markers for the next login
+        setSettingsLoadedForUser(null);
+        setFavoritesLoadedForUser(null);
+
+        setWasAuthenticated(false);
+      }, 0);
+
+      return () => clearTimeout(timer);
     }
 
     // Save favorites only when using the app as a guest
     localStorage.setItem("favorites", JSON.stringify(favorites));
-  }, [favorites, isAuthenticated]);
+  }, [favorites, isAuthenticated, wasAuthenticated]);
 
   // Add or remove a game from the favorites list
   function toggleFavorite(gameId) {
@@ -316,8 +391,6 @@ function App() {
         }
 
         favoritesSyncedWithNeon.current = JSON.stringify(favorites);
-
-        console.log("Favorites saved to Neon");
       } catch (error) {
         console.error("Error saving user favorites:", error);
       }
@@ -325,13 +398,54 @@ function App() {
 
     if (
       isAuthenticated &&
+      profileAuth0Id === user?.sub &&
       profile?.id &&
-      favoritesLoadedForUser.current === profile.id &&
+      favoritesLoadedForUser === profile.id &&
       favoritesSyncedWithNeon.current !== JSON.stringify(favorites)
     ) {
       saveFavorites();
     }
-  }, [favorites, isAuthenticated, profile, getAccessTokenSilently]);
+  }, [
+    favorites,
+    isAuthenticated,
+    user?.sub,
+    profile,
+    profileAuth0Id,
+    getAccessTokenSilently,
+    favoritesLoadedForUser,
+  ]);
+
+  // Check whether the authenticated user's data has finished loading
+  const accountDataLoading =
+    isAuthenticated &&
+    (profileAuth0Id !== user?.sub ||
+      !profile?.id ||
+      settingsLoadedForUser !== profile.id ||
+      favoritesLoadedForUser !== profile.id);
+
+  // Check whether the app is still restoring guest data after logout
+  const guestDataLoading = !isAuthenticated && wasAuthenticated;
+
+  // Delay showing the loading screen to prevent brief flashes
+  useEffect(() => {
+    const isAppLoading = authLoading || accountDataLoading || guestDataLoading;
+
+    if (isAppLoading) {
+      const timer = setTimeout(() => {
+        setShowLoadingScreen(true);
+      }, 200);
+
+      return () => clearTimeout(timer);
+    }
+
+    // Preserve the original loading-screen transition behavior.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setShowLoadingScreen(false);
+  }, [authLoading, accountDataLoading, guestDataLoading]);
+
+  if (authLoading || accountDataLoading || guestDataLoading) {
+    return showLoadingScreen ? <LoadingScreen /> : null;
+  }
 
   return (
     <div
@@ -372,7 +486,9 @@ function App() {
                     darkMode={darkMode}
                     setSelectedGame={setSelectedGame}
                     gridSize={gridSize}
-                    displayName={profile?.display_name}
+                    displayName={
+                      isAuthenticated ? profile?.display_name : undefined
+                    }
                   />
                 }
               />
@@ -394,6 +510,8 @@ function App() {
                   />
                 }
               />
+
+              {/* Favorites page */}
               <Route
                 path="/favorites"
                 element={

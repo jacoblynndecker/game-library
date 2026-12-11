@@ -14,7 +14,6 @@ import {
 import { useAuth0 } from "@auth0/auth0-react";
 
 import GridSizeSelector from "./GridSizeSelector";
-import gameLibraryLogo from "../assets/game-library-logo.png";
 
 function Sidebar({
   darkMode,
