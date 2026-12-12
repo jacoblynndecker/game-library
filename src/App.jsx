@@ -2,12 +2,13 @@ import { useState, useEffect, useRef } from "react";
 
 import { useAuth0 } from "@auth0/auth0-react";
 
+import TopBar from "./components/TopBar";
 import Sidebar from "./components/Sidebar";
 import GameDetails from "./components/GameDetails";
 import LoadingScreen from "./components/LoadingScreen";
 
 // React Router components
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useNavigate, useLocation } from "react-router-dom";
 
 // Page components
 import Home from "./pages/Home";
@@ -15,6 +16,9 @@ import Explore from "./pages/Explore";
 import Favorites from "./pages/Favorites";
 
 function App() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
   // Auth0 authentication information
   const {
     isLoading: authLoading,
@@ -85,6 +89,23 @@ function App() {
   // Shared Game data
   const [games, setGames] = useState([]);
 
+  // Global game search state
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedGenre, setSelectedGenre] = useState("All");
+
+  // Update the global search and navigate to Explore when searching
+  function handleSearchChange(value) {
+    setSearchTerm(value);
+
+    if (value.trim()) {
+      setSelectedGame(null);
+
+      if (location.pathname !== "/explore") {
+        navigate("/explore");
+      }
+    }
+  }
+
   // Selected game and API loading/error state
   const [selectedGame, setSelectedGame] = useState(null);
   const [error, setError] = useState("");
@@ -97,6 +118,9 @@ function App() {
 
   // Control when the loading screen becomes visible
   const [showLoadingScreen, setShowLoadingScreen] = useState(false);
+
+  // Sidebar state
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   // Favorites state, initialized from localStorage
   const [favorites, setFavorites] = useState(() => {
@@ -502,111 +526,121 @@ function App() {
     <div
       className={`flex min-h-screen ${darkMode ? "bg-black" : "bg-gray-100"}`}
     >
-      {/* Sidebar stays visible across application pages */}
+      {/* Sidebar */}
       <Sidebar
         darkMode={darkMode}
-        onToggleDarkMode={() => setDarkMode((prev) => !prev)}
         onNavigate={() => setSelectedGame(null)}
-        gridSize={gridSize}
-        setGridSize={setGridSize}
+        collapsed={sidebarCollapsed}
       />
 
-      {/* Main page content */}
-      <main className="min-w-0 flex-1">
-        <div
-          className={
-            selectedGame
-              ? "w-full"
-              : "w-full px-4 py-6 sm:px-6 sm:py-8 lg:px-8 xl:px-10"
-          }
-        >
-          {selectedGame ? (
-            detailsLoading ? (
-              <div className="flex min-h-[400px] items-center justify-center">
-                <p className="text-gray-400">Loading game details...</p>
-              </div>
-            ) : detailsError ? (
-              <div className="flex min-h-[400px] flex-col items-center justify-center gap-4">
-                <p className="text-red-500">{detailsError}</p>
+      {/* Main application area */}
+      <div className="min-w-0 flex-1">
+        <TopBar
+          darkMode={darkMode}
+          onToggleSidebar={() => setSidebarCollapsed((prev) => !prev)}
+          onToggleDarkMode={() => setDarkMode((prev) => !prev)}
+          gridSize={gridSize}
+          setGridSize={setGridSize}
+          searchTerm={searchTerm}
+          onSearchChange={handleSearchChange}
+          games={games}
+          selectedGenre={selectedGenre}
+          setSelectedGenre={setSelectedGenre}
+        />
 
-                <button
-                  onClick={() => setSelectedGame(null)}
-                  className="rounded-lg bg-violet-600 px-4 py-2 text-white transition hover:bg-violet-700"
-                >
-                  Back to Games
-                </button>
-              </div>
-            ) : gameDetails ? (
-              <GameDetails
-                game={gameDetails}
-                onBack={() => setSelectedGame(null)}
-                darkMode={darkMode}
-                isFavorite={favorites.includes(gameDetails.id)}
-                onToggleFavorite={() => toggleFavorite(gameDetails.id)}
-              />
-            ) : null
-          ) : (
-            // Display the current application page
-            <Routes>
-              {/* Home page */}
-              <Route
-                path="/"
-                element={
-                  <Home
-                    games={games}
-                    loading={loading}
-                    error={error}
-                    favorites={favorites}
-                    toggleFavorite={toggleFavorite}
-                    darkMode={darkMode}
-                    setSelectedGame={setSelectedGame}
-                    gridSize={gridSize}
-                    displayName={
-                      isAuthenticated ? profile?.display_name : undefined
-                    }
-                  />
-                }
-              />
+        <main className="min-w-0">
+          <div
+            className={
+              selectedGame
+                ? "w-full"
+                : "w-full px-4 py-6 sm:px-6 sm:py-8 lg:px-8 xl:px-10"
+            }
+          >
+            {selectedGame ? (
+              detailsLoading ? (
+                <div className="flex min-h-[400px] items-center justify-center">
+                  <p className="text-gray-400">Loading game details...</p>
+                </div>
+              ) : detailsError ? (
+                <div className="flex min-h-[400px] flex-col items-center justify-center gap-4">
+                  <p className="text-red-500">{detailsError}</p>
 
-              {/* Explore page */}
-              <Route
-                path="/explore"
-                element={
-                  <Explore
-                    games={games}
-                    loading={loading}
-                    error={error}
-                    favorites={favorites}
-                    toggleFavorite={toggleFavorite}
-                    darkMode={darkMode}
-                    setSelectedGame={setSelectedGame}
-                    gridSize={gridSize}
-                    setGridSize={setGridSize}
-                  />
-                }
-              />
+                  <button
+                    onClick={() => setSelectedGame(null)}
+                    className="rounded-lg bg-violet-600 px-4 py-2 text-white transition hover:bg-violet-700"
+                  >
+                    Back to Games
+                  </button>
+                </div>
+              ) : gameDetails ? (
+                <GameDetails
+                  game={gameDetails}
+                  onBack={() => setSelectedGame(null)}
+                  darkMode={darkMode}
+                  isFavorite={favorites.includes(gameDetails.id)}
+                  onToggleFavorite={() => toggleFavorite(gameDetails.id)}
+                />
+              ) : null
+            ) : (
+              <Routes>
+                <Route
+                  path="/"
+                  element={
+                    <Home
+                      games={games}
+                      loading={loading}
+                      error={error}
+                      favorites={favorites}
+                      toggleFavorite={toggleFavorite}
+                      darkMode={darkMode}
+                      setSelectedGame={setSelectedGame}
+                      gridSize={gridSize}
+                      displayName={
+                        isAuthenticated ? profile?.display_name : undefined
+                      }
+                    />
+                  }
+                />
 
-              {/* Favorites page */}
-              <Route
-                path="/favorites"
-                element={
-                  <Favorites
-                    games={games}
-                    loading={loading}
-                    error={error}
-                    favorites={favorites}
-                    toggleFavorite={toggleFavorite}
-                    darkMode={darkMode}
-                    setSelectedGame={setSelectedGame}
-                    gridSize={gridSize}
-                    setGridSize={setGridSize}
-                  />
-                }
-              />
-            </Routes>
-          )}
-        </div>
-      </main>
+                <Route
+                  path="/explore"
+                  element={
+                    <Explore
+                      games={games}
+                      loading={loading}
+                      error={error}
+                      favorites={favorites}
+                      toggleFavorite={toggleFavorite}
+                      darkMode={darkMode}
+                      setSelectedGame={setSelectedGame}
+                      gridSize={gridSize}
+                      searchTerm={searchTerm}
+                      selectedGenre={selectedGenre}
+                    />
+                  }
+                />
+
+                <Route
+                  path="/favorites"
+                  element={
+                    <Favorites
+                      games={games}
+                      loading={loading}
+                      error={error}
+                      favorites={favorites}
+                      toggleFavorite={toggleFavorite}
+                      darkMode={darkMode}
+                      setSelectedGame={setSelectedGame}
+                      gridSize={gridSize}
+                      setGridSize={setGridSize}
+                    />
+                  }
+                />
+              </Routes>
+            )}
+          </div>
+        </main>
+      </div>
     </div>
   );
 }

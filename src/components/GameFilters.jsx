@@ -1,12 +1,8 @@
-import SearchBar from "./SearchBar";
-
 import { RotateCcw, ChevronDown, Check } from "lucide-react";
 
 import { useEffect, useRef } from "react";
 
 function GameFilters({
-  searchTerm,
-  onSearchChange,
   darkMode,
   genres,
   selectedGenre,
@@ -19,38 +15,29 @@ function GameFilters({
   const genreDropdownRef = useRef(null);
 
   // Close the genre menu when the user clicks outside of it.
-  useEffect(
-    () => {
-      if (!isGenreMenuOpen) return;
+  useEffect(() => {
+    if (!isGenreMenuOpen) return;
 
-      function handleClickOutside(event) {
-        if (
-          genreDropdownRef.current &&
-          !genreDropdownRef.current.contains(event.target)
-        ) {
-          setIsGenreMenuOpen(false);
-        }
+    function handleClickOutside(event) {
+      if (
+        genreDropdownRef.current &&
+        !genreDropdownRef.current.contains(event.target)
+      ) {
+        setIsGenreMenuOpen(false);
       }
+    }
 
-      document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
 
-      return () => {
-        document.removeEventListener("mousedown", handleClickOutside);
-      };
-    },
-    [isGenreMenuOpen, setIsGenreMenuOpen],
-  );
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isGenreMenuOpen, setIsGenreMenuOpen]);
+
   return (
     <>
-      {/* Search bar */}
-      <SearchBar
-        searchTerm={searchTerm}
-        onSearchChange={onSearchChange}
-        darkMode={darkMode}
-      />
-
       {/* Genre and reset controls */}
-      <div className="mt-4 flex items-center justify-between">
+      <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           {/* Genre dropdown */}
           <div ref={genreDropdownRef} className="relative w-48">
@@ -118,6 +105,7 @@ function GameFilters({
 
         {/* Reset filters button */}
         <button
+          type="button"
           className={`flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
             darkMode
               ? "border-[#34363b] bg-[#1e1f22] text-[#c9cace] hover:bg-[#2b2d31]"
