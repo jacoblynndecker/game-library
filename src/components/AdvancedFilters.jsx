@@ -17,7 +17,11 @@ function AdvancedFilters({
   const genres = [
     "All",
     ...new Set((games || []).map((game) => game.genre).filter(Boolean)),
-  ];
+  ].sort((a, b) => {
+    if (a === "All") return -1;
+    if (b === "All") return 1;
+    return a.localeCompare(b);
+  });
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -159,7 +163,8 @@ function AdvancedFilters({
                 darkMode ? "text-gray-400" : "text-gray-500"
               }`}
             >
-              {activeFilterCount} active filters
+              {activeFilterCount} active{" "}
+              {activeFilterCount === 1 ? "filter" : "filters"}
             </span>
 
             <button

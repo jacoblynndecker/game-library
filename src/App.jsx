@@ -93,16 +93,19 @@ function App() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedGenre, setSelectedGenre] = useState("All");
 
-  // Update the global search and navigate to Explore when searching
+  // Update the global search text as the user types
   function handleSearchChange(value) {
     setSearchTerm(value);
+  }
 
-    if (value.trim()) {
-      setSelectedGame(null);
+  // Navigate to Explore when the user submits a search
+  function handleSearchSubmit() {
+    if (!searchTerm.trim()) return;
 
-      if (location.pathname !== "/explore") {
-        navigate("/explore");
-      }
+    setSelectedGame(null);
+
+    if (location.pathname !== "/explore") {
+      navigate("/explore");
     }
   }
 
@@ -120,7 +123,9 @@ function App() {
   const [showLoadingScreen, setShowLoadingScreen] = useState(false);
 
   // Sidebar state
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    return localStorage.getItem("sidebarCollapsed") === "true";
+  });
 
   // Favorites state, initialized from localStorage
   const [favorites, setFavorites] = useState(() => {
@@ -295,6 +300,13 @@ function App() {
     }
   }, [gridSize, authLoading, isAuthenticated, wasAuthenticated]);
 
+  // Save sidebar preference locally
+  useEffect(() => {
+    if (!authLoading) {
+      localStorage.setItem("sidebarCollapsed", sidebarCollapsed);
+    }
+  }, [sidebarCollapsed, authLoading]);
+
   // Save settings to Neon whenever they change
   useEffect(() => {
     async function saveSettings() {
@@ -414,6 +426,7 @@ function App() {
         // Restore guest settings
         const savedDarkMode = localStorage.getItem("darkMode");
         const savedGridSize = localStorage.getItem("gridSize");
+        const savedSidebarCollapsed = localStorage.getItem("sidebarCollapsed");
 
         setDarkMode(savedDarkMode === "true");
 
@@ -422,6 +435,8 @@ function App() {
             ? savedGridSize
             : "medium",
         );
+
+        setSidebarCollapsed(savedSidebarCollapsed === "true");
 
         // Reset account loading markers for the next login
         setSettingsLoadedForUser(null);
@@ -543,6 +558,7 @@ function App() {
           setGridSize={setGridSize}
           searchTerm={searchTerm}
           onSearchChange={handleSearchChange}
+          onSearchSubmit={handleSearchSubmit}
           games={games}
           selectedGenre={selectedGenre}
           setSelectedGenre={setSelectedGenre}

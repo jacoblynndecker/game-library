@@ -17,7 +17,7 @@ function Sidebar({ darkMode, onNavigate, collapsed }) {
 
   return (
     <aside
-      className={`sticky top-0 flex h-screen shrink-0 flex-col border-r py-6 transition-all duration-300 ${
+      className={`min-h-0 sticky top-0 flex h-screen shrink-0 flex-col border-r py-6 transition-all duration-300 ${
         collapsed ? "w-20 px-3" : "w-64 px-6"
       } ${
         darkMode
@@ -26,7 +26,7 @@ function Sidebar({ darkMode, onNavigate, collapsed }) {
       }`}
     >
       {/* Discover */}
-      <div className="mb-8">
+      <div className={collapsed ? "mb-2" : "mb-8"}>
         {!collapsed && (
           <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
             Discover

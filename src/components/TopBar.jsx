@@ -28,6 +28,7 @@ function TopBar({
   setGridSize,
   searchTerm,
   onSearchChange,
+  onSearchSubmit,
   games,
   selectedGenre,
   setSelectedGenre,
@@ -78,7 +79,7 @@ function TopBar({
 
   return (
     <header
-      className={`sticky top-0 z-40 flex h-16 items-center justify-between border-b pl-2 pr-5 transition-colors sm:pl-3 sm:pr-8 ${
+      className={`sticky top-0 z-40 flex h-[72px] items-center justify-start border-b pl-2 pr-5 transition-colors sm:pl-3 sm:pr-8 ${
         darkMode
           ? "border-[#34363b] bg-black text-white"
           : "border-gray-200 bg-white text-gray-900"
@@ -99,11 +100,12 @@ function TopBar({
       </button>
 
       {/* Global search and Explore filters */}
-      <div className="relative mx-2 flex min-w-0 flex-1 items-center gap-2 sm:mx-6 sm:gap-3">
+      <div className="relative mx-2 flex min-w-0 max-w-4xl flex-1 items-center gap-2 sm:mx-6 sm:gap-3">
         <div className="min-w-0 flex-1">
           <SearchBar
             searchTerm={searchTerm}
             onSearchChange={onSearchChange}
+            onSearchSubmit={onSearchSubmit}
             darkMode={darkMode}
           />
         </div>
@@ -124,7 +126,7 @@ function TopBar({
       </div>
 
       {/* Right-side controls */}
-      <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+      <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
         {/* Settings dropdown */}
         <div ref={settingsRef} className="relative">
           <button
