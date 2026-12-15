@@ -319,116 +319,85 @@ async function getIgdbAccessToken() {
   return accessToken;
 }
 
-// Fetch games from IGDB and return them to the frontend
+// Fetch lightweight game data from IGDB for the frontend
 app.get("/api/games", async (req, res) => {
   try {
-
     // Get Twitch credentials and access token
     const clientId = process.env.IGDB_CLIENT_ID;
-
     const accessToken = await getIgdbAccessToken();
 
-    // Define the IGDB query
+    // Define the lightweight IGDB query
     const query = `
       fields
         name,
-        summary,
         genres.name,
         cover.image_id,
-        screenshots.image_id,
-        total_rating,
-        total_rating_count,
-        first_release_date,
-        platforms.name,
-        platforms.platform_logo.image_id,
-        involved_companies.company.name,
-        involved_companies.developer,
-        involved_companies.publisher;
+        platforms.name;
       where total_rating != null
         & total_rating_count > 50
         & cover != null;
       sort total_rating_count desc;
       limit 50;
     `;
-      
-      // Request game data from IGDB
-      const response = await fetch(
-        "https://api.igdb.com/v4/games",
-        {
-          method: "POST",
-          headers: {
-            "Client-ID": clientId,
-            Authorization: `Bearer ${accessToken}`,
-            Accept: "application/json",
+
+    // Request game data from IGDB
+    const response = await fetch(
+      "https://api.igdb.com/v4/games",
+      {
+        method: "POST",
+        headers: {
+          "Client-ID": clientId,
+          Authorization: `Bearer ${accessToken}`,
+          Accept: "application/json",
+        },
+        body: query,
+      }
+    );
+
+    // Handle unsuccessful IGDB responses
+    if (!response.ok) {
+      const errorDetails = await response.text();
+      console.error("IGDB error:", errorDetails);
+
+      return res.status(response.status).json({
+        error: "Failed to fetch games from IGDB",
+      });
+    }
+
+    // Parse the IGDB response
+    const data = await response.json();
+
+    // Make sure IGDB returned an array
+    if (!Array.isArray(data)) {
+      throw new Error("Invalid IGDB response: expected an array");
+    }
+
+    // Filter invalid entries and format game data
+    const mappedGames = data
+      .filter(
+        (game) =>
+          game &&
+          typeof game === "object" &&
+          Number.isInteger(game.id) &&
+          typeof game.name === "string"
+      )
+      .map((game) => ({
+        id: game.id,
+        title: game.name,
+        genre: game.genres?.[0]?.name ?? "Unknown",
+        image: game.cover?.image_id
+          ? `https://images.igdb.com/igdb/image/upload/t_cover_big/${game.cover.image_id}.jpg`
+          : null,
+        platforms: (game.platforms ?? []).map((platform) => ({
+          platform: {
+            id: platform.id,
+            name: platform.name,
           },
-          body: query,
-        }
-      );
+        })),
+      }));
 
-      // Handle unsuccessful IGDB responses
-      if (!response.ok) {
-        const errorDetails = await response.text();
-        console.error("IGDB error:", errorDetails);
-
-        return res.status(response.status).json({
-          error: "Failed to fetch games from IGDB",
-        });
-      }
-
-      // Parse the IGDB response
-      const data = await response.json();
-
-      // Make sure IGDB returned an array
-      if (!Array.isArray(data)) {
-        throw new Error("Invalid IGDB response: expected an array");
-      }
-
-      // Filter invalid entries and format game data
-      const mappedGames = data
-        .filter(
-          (game) =>
-            game &&
-            typeof game === "object" &&
-            Number.isInteger(game.id) &&
-            typeof game.name === "string"
-        )
-        .map((game) => ({
-          id: game.id,
-          title: game.name,
-          description: game.summary ?? "No description available.",
-          genre: game.genres?.[0]?.name ?? "Unknown",
-          image: game.cover?.image_id
-            ? `https://images.igdb.com/igdb/image/upload/t_cover_big/${game.cover.image_id}.jpg`
-            : null,
-          heroImage: game.screenshots?.length
-            ? `https://images.igdb.com/igdb/image/upload/t_1080p/${game.screenshots[0].image_id}.jpg`
-            : null,
-          rating: game.total_rating ?? null,
-          ratingCount: game.total_rating_count ?? 0,
-          released: game.first_release_date
-            ? new Date(game.first_release_date * 1000).toISOString()
-            : null,
-          platforms: (game.platforms ?? []).map((platform) => ({
-            platform: {
-              id: platform.id,
-              name: platform.name,
-              icon: platform.platform_logo?.image_id
-                ? `https://images.igdb.com/igdb/image/upload/t_logo_med/${platform.platform_logo.image_id}.png`
-                : null,
-            },
-          })),
-          developers: (game.involved_companies ?? [])
-            .filter((company) => company.developer)
-            .map((company) => company.company?.name)
-            .filter(Boolean),
-          publishers: (game.involved_companies ?? [])
-            .filter((company) => company.publisher)
-            .map((company) => company.company?.name)
-            .filter(Boolean),
-        }));
-
-      // Send the formatted games to the frontend
-      res.json(mappedGames);
+    // Send the formatted games to the frontend
+    res.json(mappedGames);
 
   } catch (error) {
     // Log unexpected errors on the server
@@ -437,6 +406,157 @@ app.get("/api/games", async (req, res) => {
     // Send a generic error response to the frontend
     res.status(500).json({
       error: "Something went wrong while fetching games",
+    });
+  }
+});
+
+// Fetch detailed information for a specific game from IGDB
+app.get("/api/games/:id", async (req, res) => {
+  try {
+    // Validate the game ID
+    const gameId = Number(req.params.id);
+
+    if (!Number.isInteger(gameId) || gameId <= 0) {
+      return res.status(400).json({
+        error: "Invalid game ID",
+      });
+    }
+
+    // Get Twitch credentials and access token
+    const clientId = process.env.IGDB_CLIENT_ID;
+    const accessToken = await getIgdbAccessToken();
+
+    // Define the detailed IGDB query
+    const query = `
+      fields
+        name,
+        summary,
+        storyline,
+        genres.name,
+        cover.image_id,
+        screenshots.image_id,
+        videos.video_id,
+        total_rating,
+        total_rating_count,
+        first_release_date,
+        platforms.name,
+        platforms.platform_logo.image_id,
+        involved_companies.company.name,
+        involved_companies.developer,
+        involved_companies.publisher,
+        game_modes.name,
+        player_perspectives.name,
+        themes.name;
+      where id = ${gameId};
+    `;
+
+    // Request game data from IGDB
+    const response = await fetch(
+      "https://api.igdb.com/v4/games",
+      {
+        method: "POST",
+        headers: {
+          "Client-ID": clientId,
+          Authorization: `Bearer ${accessToken}`,
+          Accept: "application/json",
+        },
+        body: query,
+      }
+    );
+
+    // Handle unsuccessful IGDB responses
+    if (!response.ok) {
+      const errorDetails = await response.text();
+      console.error("IGDB error:", errorDetails);
+
+      return res.status(response.status).json({
+        error: "Failed to fetch game details from IGDB",
+      });
+    }
+
+    // Parse the IGDB response
+    const data = await response.json();
+
+    if (!Array.isArray(data)) {
+      throw new Error("Invalid IGDB response: expected an array");
+    }
+
+    // Check whether the requested game exists
+    if (data.length === 0) {
+      return res.status(404).json({
+        error: "Game not found",
+      });
+    }
+
+    const game = data[0];
+
+    // Format detailed game data
+    const detailedGame = {
+      id: game.id,
+      title: game.name,
+      description: game.summary ?? "No description available.",
+      storyline: game.storyline ?? null,
+
+      genres: (game.genres ?? []).map((genre) => genre.name),
+      genre: game.genres?.[0]?.name ?? "Unknown",
+
+      image: game.cover?.image_id
+        ? `https://images.igdb.com/igdb/image/upload/t_cover_big/${game.cover.image_id}.jpg`
+        : null,
+
+      screenshots: (game.screenshots ?? [])
+        .filter((screenshot) => screenshot.image_id)
+        .map((screenshot) =>
+          `https://images.igdb.com/igdb/image/upload/t_1080p/${screenshot.image_id}.jpg`
+        ),
+
+      heroImage: game.screenshots?.[0]?.image_id
+        ? `https://images.igdb.com/igdb/image/upload/t_1080p/${game.screenshots[0].image_id}.jpg`
+        : null,
+
+      videos: (game.videos ?? [])
+        .map((video) => video.video_id)
+        .filter(Boolean),
+
+      rating: game.total_rating ?? null,
+      ratingCount: game.total_rating_count ?? 0,
+
+      released: game.first_release_date
+        ? new Date(game.first_release_date * 1000).toISOString()
+        : null,
+
+      platforms: (game.platforms ?? []).map((platform) => ({
+        platform: {
+          id: platform.id,
+          name: platform.name,
+        },
+      })),
+
+      developers: (game.involved_companies ?? [])
+        .filter((company) => company.developer)
+        .map((company) => company.company?.name)
+        .filter(Boolean),
+
+      publishers: (game.involved_companies ?? [])
+        .filter((company) => company.publisher)
+        .map((company) => company.company?.name)
+        .filter(Boolean),
+
+      gameModes: (game.game_modes ?? []).map((mode) => mode.name),
+      perspectives: (game.player_perspectives ?? []).map(
+        (perspective) => perspective.name
+      ),
+      themes: (game.themes ?? []).map((theme) => theme.name),
+    };
+
+    // Send detailed game data to the frontend
+    res.json(detailedGame);
+
+  } catch (error) {
+    console.error("Error fetching game details:", error.message);
+
+    res.status(500).json({
+      error: "Something went wrong while fetching game details",
     });
   }
 });
