@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 
 import {
@@ -18,13 +17,7 @@ import {
 import PlatformIcon from "./PlatformIcon";
 import { platformFamilies } from "../utils/PlatformIcons";
 
-function GameDetails({
-  game,
-  onBack,
-  darkMode,
-  isFavorite,
-  onToggleFavorite,
-}) {
+function GameDetails({ game, onBack, darkMode, isFavorite, onToggleFavorite }) {
   const [activeMediaIndex, setActiveMediaIndex] = useState(0);
   const [aboutExpanded, setAboutExpanded] = useState(false);
 
@@ -42,9 +35,7 @@ function GameDetails({
 
   const screenshots = (game.screenshots ?? [])
     .map((screenshot) =>
-      typeof screenshot === "string"
-        ? screenshot
-        : screenshot?.url,
+      typeof screenshot === "string" ? screenshot : screenshot?.url,
     )
     .filter(Boolean);
 
@@ -52,7 +43,7 @@ function GameDetails({
     .map((video) =>
       typeof video === "string"
         ? video
-        : video.video_id ?? video.videoId ?? video.id,
+        : (video.video_id ?? video.videoId ?? video.id),
     )
     .filter(Boolean);
 
@@ -74,18 +65,14 @@ function GameDetails({
   const previousMedia =
     mediaItems.length > 1
       ? mediaItems[
-          activeMediaIndex === 0
-            ? mediaItems.length - 1
-            : activeMediaIndex - 1
+          activeMediaIndex === 0 ? mediaItems.length - 1 : activeMediaIndex - 1
         ]
       : null;
 
   const nextMedia =
     mediaItems.length > 1
       ? mediaItems[
-          activeMediaIndex === mediaItems.length - 1
-            ? 0
-            : activeMediaIndex + 1
+          activeMediaIndex === mediaItems.length - 1 ? 0 : activeMediaIndex + 1
         ]
       : null;
 
@@ -114,8 +101,7 @@ function GameDetails({
 
   const goToFirstMedia = () => setActiveMediaIndex(0);
 
-  const goToLastMedia = () =>
-    setActiveMediaIndex(mediaItems.length - 1);
+  const goToLastMedia = () => setActiveMediaIndex(mediaItems.length - 1);
 
   const theme = darkMode
     ? {
@@ -129,8 +115,7 @@ function GameDetails({
         accent: "text-violet-400",
         label: "text-violet-400",
         chip: "border-[#34363b] bg-[#1e1f22]/80 text-gray-300 hover:border-violet-500 hover:text-violet-400",
-        modeChip:
-          "border-violet-500/30 bg-violet-500/10 text-violet-300",
+        modeChip: "border-violet-500/30 bg-violet-500/10 text-violet-300",
       }
     : {
         page: "bg-gray-100 text-gray-900",
@@ -160,11 +145,7 @@ function GameDetails({
     return (
       <>
         {item.type === "image" ? (
-          <img
-            src={item.url}
-            alt=""
-            className="h-full w-full object-cover"
-          />
+          <img src={item.url} alt="" className="h-full w-full object-cover" />
         ) : (
           <img
             src={`https://img.youtube.com/vi/${item.id}/mqdefault.jpg`}
@@ -183,9 +164,7 @@ function GameDetails({
   };
 
   return (
-    <div
-      className={`relative min-h-screen overflow-hidden ${theme.page}`}
-    >
+    <div className={`relative min-h-screen overflow-hidden ${theme.page}`}>
       {/* Full-page artwork background */}
       <div
         className="absolute inset-0 -z-0 bg-cover bg-center bg-no-repeat"
@@ -257,10 +236,7 @@ function GameDetails({
                               height: starSize,
                             }}
                           >
-                            <Star
-                              size={starSize}
-                              className="text-gray-500"
-                            />
+                            <Star size={starSize} className="text-gray-500" />
 
                             <span
                               className="absolute inset-0 overflow-hidden"
@@ -298,15 +274,11 @@ function GameDetails({
                 <button
                   onClick={onToggleFavorite}
                   aria-label={
-                    isFavorite
-                      ? "Remove from favorites"
-                      : "Add to favorites"
+                    isFavorite ? "Remove from favorites" : "Add to favorites"
                   }
                   aria-pressed={isFavorite}
                   title={
-                    isFavorite
-                      ? "Remove from favorites"
-                      : "Add to favorites"
+                    isFavorite ? "Remove from favorites" : "Add to favorites"
                   }
                   className={`group flex size-14 items-center justify-center rounded-full border backdrop-blur-md transition duration-300 hover:scale-110 active:scale-90 ${
                     isFavorite
@@ -326,12 +298,10 @@ function GameDetails({
                   <button
                     onClick={() => {
                       setActiveMediaIndex(screenshots.length);
-                      document
-                        .getElementById("game-artwork")
-                        ?.scrollIntoView({
-                          behavior: "smooth",
-                          block: "center",
-                        });
+                      document.getElementById("game-artwork")?.scrollIntoView({
+                        behavior: "smooth",
+                        block: "center",
+                      });
                     }}
                     className="flex items-center gap-3 rounded-full border border-white/30 bg-white/10 px-7 py-4 text-base font-semibold text-white backdrop-blur-md transition hover:bg-white/20"
                   >
@@ -378,10 +348,12 @@ function GameDetails({
           >
             <div className="grid grid-cols-1 gap-8 px-6 py-8 sm:grid-cols-2 lg:grid-cols-3 md:px-12 lg:px-20">
               {game.developers?.length > 0 && (
-                <div>
+                <div className="flex flex-col items-start text-left lg:col-start-1">
                   <div className="mb-3 flex items-center gap-2">
                     <Building2 size={18} className={theme.accent} />
-                    <p className={`text-xs font-bold uppercase tracking-widest ${theme.subtle}`}>
+                    <p
+                      className={`text-xs font-bold uppercase tracking-widest ${theme.subtle}`}
+                    >
                       Developer
                     </p>
                   </div>
@@ -393,10 +365,12 @@ function GameDetails({
               )}
 
               {game.publishers?.length > 0 && (
-                <div>
+                <div className="flex flex-col items-center text-center lg:col-start-2">
                   <div className="mb-3 flex items-center gap-2">
                     <Building2 size={18} className={theme.accent} />
-                    <p className={`text-xs font-bold uppercase tracking-widest ${theme.subtle}`}>
+                    <p
+                      className={`text-xs font-bold uppercase tracking-widest ${theme.subtle}`}
+                    >
                       Publisher
                     </p>
                   </div>
@@ -408,10 +382,12 @@ function GameDetails({
               )}
 
               {formattedReleaseDate && (
-                <div>
+                <div className="ml-auto flex w-fit flex-col items-center text-center lg:col-start-3">
                   <div className="mb-3 flex items-center gap-2">
                     <CalendarDays size={18} className={theme.accent} />
-                    <p className={`text-xs font-bold uppercase tracking-widest ${theme.subtle}`}>
+                    <p
+                      className={`text-xs font-bold uppercase tracking-widest ${theme.subtle}`}
+                    >
                       Release date
                     </p>
                   </div>
@@ -449,9 +425,7 @@ function GameDetails({
                     className={`whitespace-pre-line text-base leading-8 ${
                       theme.body
                     } ${
-                      !aboutExpanded && canExpandAbout
-                        ? "line-clamp-5"
-                        : ""
+                      !aboutExpanded && canExpandAbout ? "line-clamp-5" : ""
                     }`}
                   >
                     {aboutText}
@@ -459,9 +433,7 @@ function GameDetails({
 
                   {canExpandAbout && (
                     <button
-                      onClick={() =>
-                        setAboutExpanded((prev) => !prev)
-                      }
+                      onClick={() => setAboutExpanded((prev) => !prev)}
                       aria-expanded={aboutExpanded}
                       className={`mt-5 flex w-full items-center gap-2 border-t pt-4 text-sm font-semibold transition-colors ${
                         darkMode
@@ -469,9 +441,7 @@ function GameDetails({
                           : "border-white/20 text-gray-200 hover:text-violet-300"
                       }`}
                     >
-                      <span>
-                        {aboutExpanded ? "Read less" : "Read more"}
-                      </span>
+                      <span>{aboutExpanded ? "Read less" : "Read more"}</span>
 
                       <ChevronDown
                         size={18}
@@ -493,7 +463,9 @@ function GameDetails({
             <div className="space-y-9">
               {game.gameModes?.length > 0 && (
                 <div>
-                  <h3 className={`mb-4 text-xs font-bold uppercase tracking-widest ${theme.subtle}`}>
+                  <h3
+                    className={`mb-4 text-xs font-bold uppercase tracking-widest ${theme.subtle}`}
+                  >
                     Game modes
                   </h3>
 
@@ -512,7 +484,9 @@ function GameDetails({
 
               {game.themes?.length > 0 && (
                 <div>
-                  <h3 className={`mb-4 text-xs font-bold uppercase tracking-widest ${theme.subtle}`}>
+                  <h3
+                    className={`mb-4 text-xs font-bold uppercase tracking-widest ${theme.subtle}`}
+                  >
                     Themes
                   </h3>
 
@@ -531,7 +505,9 @@ function GameDetails({
 
               {game.perspectives?.length > 0 && (
                 <div>
-                  <h3 className={`mb-4 text-xs font-bold uppercase tracking-widest ${theme.subtle}`}>
+                  <h3
+                    className={`mb-4 text-xs font-bold uppercase tracking-widest ${theme.subtle}`}
+                  >
                     Perspectives
                   </h3>
 
@@ -557,13 +533,15 @@ function GameDetails({
             id="game-artwork"
             className="px-6 py-16 md:px-12 lg:px-20 lg:py-24"
           >
-            <div className="mb-10">
-              <p className={`mb-3 text-xs font-bold uppercase tracking-[0.25em] ${theme.label}`}>
-                Gallery
+            <div className="mb-12 text-center">
+              <p
+                className={`mb-3 text-xs font-bold uppercase tracking-[0.25em] ${theme.label}`}
+              >
+                GALLERY
               </p>
 
               <h2 className="text-3xl font-black text-white sm:text-4xl">
-                Screenshots & Videos
+                Media
               </h2>
             </div>
 
@@ -662,11 +640,7 @@ function GameDetails({
               <div className="mt-5 flex gap-3 overflow-x-auto pb-3 lg:hidden">
                 {mediaItems.map((item, index) => (
                   <button
-                    key={
-                      item.type === "image"
-                        ? item.url
-                        : `video-${item.id}`
-                    }
+                    key={item.type === "image" ? item.url : `video-${item.id}`}
                     onClick={() => setActiveMediaIndex(index)}
                     aria-label={
                       item.type === "video"
