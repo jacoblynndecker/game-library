@@ -1,29 +1,34 @@
-import GameGrid from "../components/GameGrid";
+import GameGrid from "../components/games/GameGrid";
 import getCountMessage from "../utils/getCountMessage";
 
-function Explore({
-  games,
-  loading,
-  error,
-  favorites,
-  toggleFavorite,
-  darkMode,
-  setSelectedGame,
-  gridSize,
-  searchTerm,
-  selectedGenre,
-}) {
-  // Filter games based on the global search term and selected genre
-  const filteredGames = games.filter((game) => {
-    const matchesSearch = game.title
+function filterGames(games, searchTerm, selectedGenre) {
+  const normalizedSearch = searchTerm.trim().toLowerCase();
+
+  return games.filter((game) => {
+    const matchesSearch = (game.title ?? "")
       .toLowerCase()
-      .includes(searchTerm.toLowerCase());
+      .includes(normalizedSearch);
 
     const matchesGenre =
       selectedGenre === "All" || game.genre === selectedGenre;
 
     return matchesSearch && matchesGenre;
   });
+}
+
+function Explore({
+  games = [],
+  loading,
+  error,
+  favorites = [],
+  toggleFavorite,
+  darkMode,
+  setSelectedGame,
+  gridSize,
+  searchTerm = "",
+  selectedGenre = "All",
+}) {
+  const filteredGames = filterGames(games, searchTerm, selectedGenre);
 
   const gameCountMessage = getCountMessage(
     filteredGames.length,

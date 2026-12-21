@@ -1,28 +1,26 @@
-import GameCard from "../components/GameCard";
-
 import { Link } from "react-router-dom";
-
 import { ArrowRight } from "lucide-react";
 
+import GameCard from "../components/games/GameCard";
+
+const CARD_WIDTH_CLASSES = {
+  small: "w-[220px]",
+  medium: "w-[290px]",
+  large: "w-[360px]",
+};
+
 function Home({
-  games,
+  games = [],
   loading,
   error,
-  favorites,
+  favorites = [],
   toggleFavorite,
   darkMode,
   setSelectedGame,
-  gridSize,
+  gridSize = "medium",
   displayName,
 }) {
-
-  const cardWidthClasses = {
-    small: "w-[220px]",
-    medium: "w-[290px]",
-    large: "w-[360px]",
-  };
-
-  const cardWidth = cardWidthClasses[gridSize] || cardWidthClasses.medium;
+  const cardWidth = CARD_WIDTH_CLASSES[gridSize] || CARD_WIDTH_CLASSES.medium;
 
   return (
     <section>
@@ -49,9 +47,7 @@ function Home({
 
         <Link
           to="/explore"
-          className="mt-6 inline-block rounded-lg bg-violet-600 px-5 py-3
-                       text-sm font-semibold text-white transition 
-                       hover:-translate-y-0.5 hover:bg-violet-700 hover:shadow-md"
+          className="mt-6 inline-block rounded-lg bg-violet-600 px-5 py-3 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-violet-700 hover:shadow-md"
         >
           Explore Games
         </Link>
@@ -68,6 +64,7 @@ function Home({
             >
               Popular Games
             </h2>
+
             <p
               className={`mt-1 text-sm ${
                 darkMode ? "text-gray-400" : "text-gray-500"
@@ -88,7 +85,7 @@ function Home({
 
         {loading && (
           <p className={`mt-4 ${darkMode ? "text-gray-400" : "text-gray-500"}`}>
-            Loading Games...
+            Loading games...
           </p>
         )}
 
@@ -105,8 +102,6 @@ function Home({
             {games.slice(0, 8).map((game) => (
               <div key={game.id} className={`${cardWidth} shrink-0`}>
                 <GameCard
-                  title={game.title}
-                  genre={game.genre}
                   game={game}
                   onSelect={setSelectedGame}
                   darkMode={darkMode}

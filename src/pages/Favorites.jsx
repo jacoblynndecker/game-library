@@ -1,20 +1,22 @@
-import GameGrid from "../components/GameGrid";
-
+import { Heart } from "lucide-react";
+import GameGrid from "../components/games/GameGrid";
 import getCountMessage from "../utils/getCountMessage";
 
-import { Heart } from "lucide-react";
+function getFavoriteGames(games, favorites) {
+  return games.filter((game) => favorites.includes(game.id));
+}
 
 function Favorites({
-  games,
+  games = [],
   loading,
   error,
-  favorites,
+  favorites = [],
   toggleFavorite,
   darkMode,
   setSelectedGame,
   gridSize,
 }) {
-  const favoriteGames = games.filter((game) => favorites.includes(game.id));
+  const favoriteGames = getFavoriteGames(games, favorites);
 
   const gameCountMessage = getCountMessage(
     favoriteGames.length,
@@ -77,7 +79,9 @@ function Favorites({
           </h2>
 
           <p
-            className={`mt-2 max-w-md ${darkMode ? "text-gray-400" : "text-gray-500"}`}
+            className={`mt-2 max-w-md ${
+              darkMode ? "text-gray-400" : "text-gray-500"
+            }`}
           >
             Explore games and tap the heart to save one here.
           </p>

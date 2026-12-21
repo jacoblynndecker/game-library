@@ -1,19 +1,36 @@
 import { Heart, Gamepad2 } from "lucide-react";
 
-import { platformFamilies, platformIcons } from "../utils/PlatformIcons";
+import { platformFamilies, platformIcons } from "../../utils/PlatformIcons";
 import PlatformIcon from "./PlatformIcon";
 
-function GameCard({
-  title,
-  genre,
-  game,
-  onSelect,
-  darkMode,
-  isFavorite,
-  onToggleFavorite,
-}) {
+function GameCard({ game, onSelect, darkMode, isFavorite, onToggleFavorite }) {
+  // Get unique platform families supported by the icon collection.
+  const platformIconFamilies = [
+    ...new Set(
+      (game.platforms ?? [])
+        .map(({ platform }) => platformFamilies[platform.id])
+        .filter(
+          (family) =>
+            family && (platformIcons[family] || family === "nintendo"),
+        ),
+    ),
+  ];
+
+  function handleCardKeyDown(event) {
+    if (event.target !== event.currentTarget) return;
+
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      onSelect(game);
+    }
+  }
+
+  function handleFavoriteClick(event) {
+    event.stopPropagation();
+    onToggleFavorite();
+  }
+
   return (
-    // Main game card
     <div
       className={`group cursor-pointer overflow-hidden rounded-xl border shadow-sm transition hover:-translate-y-1 hover:shadow-lg ${
         darkMode ? "border-[#34363b] bg-[#1e1f22]" : "border-gray-200 bg-white"
@@ -21,18 +38,10 @@ function GameCard({
       onClick={() => onSelect(game)}
       role="button"
       tabIndex={0}
-      onKeyDown={(event) => {
-        if (event.target !== event.currentTarget) return;
-
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          onSelect(game);
-        }
-      }}
+      onKeyDown={handleCardKeyDown}
     >
       {/* Game image and favorite button */}
       <div className="relative h-48 overflow-hidden">
-        {/* Image and fade zoom together */}
         <div className="absolute inset-0 transition-transform duration-300 group-hover:scale-105">
           {game.image ? (
             <img
@@ -57,10 +66,7 @@ function GameCard({
         {/* Favorite toggle */}
         <button
           type="button"
-          onClick={(event) => {
-            event.stopPropagation();
-            onToggleFavorite();
-          }}
+          onClick={handleFavoriteClick}
           className={`absolute right-3 top-3 rounded-full p-2 shadow-md transition hover:scale-110 active:scale-95 ${
             darkMode
               ? "bg-[#1e1f22]/90 text-gray-200 hover:bg-[#2b2d31]"
@@ -81,6 +87,7 @@ function GameCard({
           />
         </button>
       </div>
+
       {/* Game information */}
       <div className="p-4">
         <h2
@@ -88,24 +95,20 @@ function GameCard({
             darkMode ? "text-white" : "text-gray-900"
           }`}
         >
-          {title}
+          {game.title}
         </h2>
+
         <p
           className={`mt-1 text-sm ${
             darkMode ? "text-violet-400" : "text-violet-700"
           }`}
         >
-          {genre}
+          {game.genre}
         </p>
+
         {/* Platform icons */}
         <div className="mt-2 flex items-center gap-2">
-          {[
-            ...new Set(
-              (game.platforms ?? [])
-                .map(({ platform }) => platformFamilies[platform.id])
-                .filter((family) => family && (platformIcons[family] || family === "nintendo")),
-            ),
-          ].map((family) => (
+          {platformIconFamilies.map((family) => (
             <PlatformIcon
               key={family}
               platform={{ name: family }}
