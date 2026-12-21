@@ -1,14 +1,39 @@
-
 import { useState } from "react";
 
 import GameCard from "./GameCard";
+
+const CARDS_PER_PAGE = 24;
+
+const GRID_SIZE_CLASSES = {
+  small: "grid-cols-[repeat(auto-fill,minmax(min(100%,220px),1fr))]",
+  medium: "grid-cols-[repeat(auto-fill,minmax(min(100%,290px),1fr))]",
+  large: "grid-cols-[repeat(auto-fill,minmax(min(100%,360px),1fr))]",
+};
+
+// Shared styling for pagination buttons.
+function getPaginationButtonClass(isDisabled, darkMode) {
+  const baseClasses =
+    "w-28 rounded-lg px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500";
+
+  if (isDisabled) {
+    return `${baseClasses} cursor-not-allowed ${
+      darkMode ? "bg-[#1e1f22] text-gray-600" : "bg-gray-100 text-gray-400"
+    }`;
+  }
+
+  return `${baseClasses} border ${
+    darkMode
+      ? "border-[#34363b] bg-[#1e1f22] text-white hover:border-violet-500 hover:bg-violet-500/10"
+      : "border-gray-300 bg-white text-gray-900 hover:border-violet-600 hover:bg-violet-50 hover:text-violet-700"
+  }`;
+}
 
 function GameGrid({
   darkMode,
   loading,
   error,
-  filteredGames,
-  favorites,
+  filteredGames = [],
+  favorites = [],
   setSelectedGame,
   toggleFavorite,
   gridSize = "medium",
@@ -16,28 +41,21 @@ function GameGrid({
 }) {
   const [currentPage, setCurrentPage] = useState(1);
 
-  const cardsPerPage = 24;
-  const totalPages = Math.ceil(filteredGames.length / cardsPerPage);
+  const totalPages = Math.ceil(filteredGames.length / CARDS_PER_PAGE);
 
-  // Keep the current page within the available page range
-  const safeCurrentPage = Math.min(
-    currentPage,
-    Math.max(totalPages, 1),
-  );
+  // Keep the displayed page within the available page range.
+  const safeCurrentPage = Math.min(currentPage, Math.max(totalPages, 1));
 
-  const startIndex = (safeCurrentPage - 1) * cardsPerPage;
+  const startIndex = (safeCurrentPage - 1) * CARDS_PER_PAGE;
   const currentGames = filteredGames.slice(
     startIndex,
-    startIndex + cardsPerPage,
+    startIndex + CARDS_PER_PAGE,
   );
 
-  const gridSizeClasses = {
-    small: "grid-cols-[repeat(auto-fill,minmax(min(100%,220px),1fr))]",
-    medium: "grid-cols-[repeat(auto-fill,minmax(min(100%,290px),1fr))]",
-    large: "grid-cols-[repeat(auto-fill,minmax(min(100%,360px),1fr))]",
-  };
+  const gridClass = GRID_SIZE_CLASSES[gridSize] || GRID_SIZE_CLASSES.medium;
 
-  const gridClass = gridSizeClasses[gridSize] || gridSizeClasses.medium;
+  const previousDisabled = safeCurrentPage === 1;
+  const nextDisabled = safeCurrentPage === totalPages;
 
   return (
     <>
@@ -75,8 +93,6 @@ function GameGrid({
           {currentGames.map((game) => (
             <GameCard
               key={game.id}
-              title={game.title}
-              genre={game.genre}
               game={game}
               onSelect={setSelectedGame}
               darkMode={darkMode}
@@ -93,16 +109,8 @@ function GameGrid({
           <button
             type="button"
             onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
-            disabled={safeCurrentPage === 1}
-            className={`w-28 rounded-lg px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${
-              safeCurrentPage === 1
-                ? darkMode
-                  ? "cursor-not-allowed bg-[#1e1f22] text-gray-600"
-                  : "cursor-not-allowed bg-gray-100 text-gray-400"
-                : darkMode
-                  ? "border border-[#34363b] bg-[#1e1f22] text-white hover:border-violet-500 hover:bg-violet-500/10"
-                  : "border border-gray-300 bg-white text-gray-900 hover:border-violet-600 hover:bg-violet-50 hover:text-violet-700"
-            }`}
+            disabled={previousDisabled}
+            className={getPaginationButtonClass(previousDisabled, darkMode)}
           >
             Previous
           </button>
@@ -120,16 +128,8 @@ function GameGrid({
             onClick={() =>
               setCurrentPage((page) => Math.min(totalPages, page + 1))
             }
-            disabled={safeCurrentPage === totalPages}
-            className={`w-28 rounded-lg px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${
-              safeCurrentPage === totalPages
-                ? darkMode
-                  ? "cursor-not-allowed bg-[#1e1f22] text-gray-600"
-                  : "cursor-not-allowed bg-gray-100 text-gray-400"
-                : darkMode
-                  ? "border border-[#34363b] bg-[#1e1f22] text-white hover:border-violet-500 hover:bg-violet-500/10"
-                  : "border border-gray-300 bg-white text-gray-900 hover:border-violet-600 hover:bg-violet-50 hover:text-violet-700"
-            }`}
+            disabled={nextDisabled}
+            className={getPaginationButtonClass(nextDisabled, darkMode)}
           >
             Next
           </button>

@@ -1,16 +1,18 @@
-import { platformIcons } from "../utils/PlatformIcons";
-import nintendoSwitch from "../assets/Nintendo_Switch_logo.svg";
+import { platformIcons } from "../../utils/PlatformIcons";
+import nintendoSwitch from "../../assets/Nintendo_Switch_logo.svg";
 
 function PlatformIcon({ platform, darkMode, family, iconClassName }) {
+  const iconColorClass =
+    iconClassName ?? (darkMode ? "text-gray-200" : "text-neutral-700");
+
+  // Nintendo uses a custom SVG asset.
   if (family === "nintendo") {
     return (
       <img
         src={nintendoSwitch}
         alt={platform.name}
         title={platform.name}
-        className={
-          iconClassName ?? (darkMode ? "text-gray-200" : "text-neutral-700")
-        }
+        className={iconColorClass}
         style={{
           width: 28,
           height: 28,
@@ -20,6 +22,8 @@ function PlatformIcon({ platform, darkMode, family, iconClassName }) {
       />
     );
   }
+
+  // Other platforms use the shared icon mapping.
   const Icon = platformIcons[family];
 
   if (!Icon) return null;
@@ -27,9 +31,7 @@ function PlatformIcon({ platform, darkMode, family, iconClassName }) {
   return (
     <Icon
       size={28}
-      className={
-        iconClassName ?? (darkMode ? "text-gray-200" : "text-neutral-700")
-      }
+      className={iconColorClass}
       title={platform.name}
       aria-label={platform.name}
     />

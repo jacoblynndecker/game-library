@@ -1,9 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { SlidersHorizontal, ChevronDown, Check, RotateCcw } from "lucide-react";
 
-function AdvancedFilters({
-  games,
-  searchTerm,
+// Build a unique, alphabetically sorted genre list.
+function getGenres(games = []) {
+  const uniqueGenres = new Set(games.map((game) => game.genre).filter(Boolean));
+
+  return ["All", ...[...uniqueGenres].sort((a, b) => a.localeCompare(b))];
+}
+
+function Filters({
+  games = [],
+  searchTerm = "",
   selectedGenre,
   setSelectedGenre,
   onReset,
@@ -14,27 +21,24 @@ function AdvancedFilters({
 
   const dropdownRef = useRef(null);
 
-  const genres = [
-    "All",
-    ...new Set((games || []).map((game) => game.genre).filter(Boolean)),
-  ].sort((a, b) => {
-    if (a === "All") return -1;
-    if (b === "All") return 1;
-    return a.localeCompare(b);
-  });
+  const genres = getGenres(games);
 
+  const closeDropdowns = () => {
+    setIsOpen(false);
+    setIsGenreOpen(false);
+  };
+
+  // Close dropdowns when clicking outside or pressing Escape.
   useEffect(() => {
     function handleClickOutside(event) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        setIsOpen(false);
-        setIsGenreOpen(false);
+        closeDropdowns();
       }
     }
 
     function handleEscape(event) {
       if (event.key === "Escape") {
-        setIsOpen(false);
-        setIsGenreOpen(false);
+        closeDropdowns();
       }
     }
 
@@ -47,8 +51,9 @@ function AdvancedFilters({
     };
   }, []);
 
+  // Count active search and genre filters.
   const activeFilterCount =
-    (searchTerm.trim() ? 1 : 0) + (selectedGenre !== "All" ? 1 : 0);
+    Number(Boolean(searchTerm.trim())) + Number(selectedGenre !== "All");
 
   const surfaceClass = darkMode
     ? "border-[#34363b] bg-[#1e1f22] text-white"
@@ -56,7 +61,7 @@ function AdvancedFilters({
 
   return (
     <div ref={dropdownRef} className="shrink-0">
-      {/* Advanced filters button */}
+      {/* Filters toggle */}
       <button
         type="button"
         onClick={() => {
@@ -71,7 +76,8 @@ function AdvancedFilters({
               : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
         }`}
         aria-expanded={isOpen}
-        aria-label="Advanced filters"
+        aria-controls="filters-panel"
+        aria-label="Filters"
       >
         <SlidersHorizontal size={17} />
 
@@ -92,6 +98,7 @@ function AdvancedFilters({
       {/* Expanded filters panel */}
       {isOpen && (
         <div
+          id="filters-panel"
           className={`absolute left-0 top-full z-50 mt-2 w-full rounded-xl border p-4 shadow-xl ${surfaceClass}`}
         >
           {/* Genre filter */}
@@ -109,7 +116,9 @@ function AdvancedFilters({
                     ? "border-violet-500 ring-1 ring-violet-500"
                     : surfaceClass
                 }`}
+                aria-label="Select genre"
                 aria-expanded={isGenreOpen}
+                aria-controls="genre-options-panel"
               >
                 <span>
                   {selectedGenre === "All" ? "All Genres" : selectedGenre}
@@ -125,6 +134,7 @@ function AdvancedFilters({
 
               {isGenreOpen && (
                 <div
+                  id="genre-options-panel"
                   className={`absolute left-0 top-full z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-lg border py-1 shadow-lg ${surfaceClass}`}
                   style={{ scrollbarWidth: "none" }}
                 >
@@ -171,8 +181,7 @@ function AdvancedFilters({
               type="button"
               onClick={() => {
                 onReset();
-                setIsGenreOpen(false);
-                setIsOpen(false);
+                closeDropdowns();
               }}
               disabled={activeFilterCount === 0}
               className={`flex items-center gap-1.5 rounded-md border px-2.5 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${
@@ -191,4 +200,4 @@ function AdvancedFilters({
   );
 }
 
-export default AdvancedFilters;
+export default Filters;
