@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, } from "react";
 
 // Import centralized settings API functions.
 import { getSettings, saveSettings } from "../services/api";

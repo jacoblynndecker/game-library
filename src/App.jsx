@@ -203,23 +203,10 @@ function App() {
 
   const guestDataLoading = !isAuthenticated && wasAuthenticated;
 
-  useEffect(() => {
-    const isAppLoading = authLoading || accountDataLoading || guestDataLoading;
+  const isAppLoading = authLoading || accountDataLoading || guestDataLoading;
 
-    if (isAppLoading) {
-      const timer = setTimeout(() => {
-        setShowLoadingScreen(true);
-      }, 200);
-
-      return () => clearTimeout(timer);
-    }
-
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setShowLoadingScreen(false);
-  }, [authLoading, accountDataLoading, guestDataLoading]);
-
-  if (authLoading || accountDataLoading || guestDataLoading) {
-    return showLoadingScreen ? <LoadingScreen /> : null;
+  if (isAppLoading) {
+    return <LoadingScreen />;
   }
 
   // ============================================================

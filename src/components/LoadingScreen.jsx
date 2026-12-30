@@ -3,7 +3,7 @@ import logo from "../assets/game-library-logo.png";
 function LoadingScreen() {
   return (
     <div
-      className="flex min-h-screen flex-col items-center justify-center gap-6 bg-background text-primary"
+      className="flex min-h-screen flex-col items-center justify-center gap-6 bg-black text-white"
       role="status"
       aria-live="polite"
     >
@@ -23,7 +23,7 @@ function LoadingScreen() {
           Loading your library
         </h1>
 
-        <p className="text-sm text-muted">Getting everything ready...</p>
+        <p className="text-sm text-gray-400">Getting everything ready...</p>
       </div>
     </div>
   );
