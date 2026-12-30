@@ -1,34 +1,26 @@
 import { NavLink } from "react-router-dom";
 import { Home, Compass, Heart } from "lucide-react";
 
-function Sidebar({ darkMode, onNavigate, collapsed }) {
+function Sidebar({ onNavigate, collapsed }) {
   const navLinkClass = ({ isActive }) =>
     `flex w-full items-center gap-3 rounded-lg py-2.5 text-sm font-medium transition-colors ${
       collapsed ? "justify-center px-0" : "px-3"
     } ${
       isActive
-        ? darkMode
-          ? "bg-[#1e1f22] text-violet-400"
-          : "bg-violet-50 text-violet-700"
-        : darkMode
-          ? "text-gray-400 hover:bg-[#2b2d31] hover:text-white"
-          : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+        ? "bg-brand-subtle text-brand"
+        : "text-secondary hover-bg-surface hover:text-primary"
     }`;
 
   return (
     <aside
-      className={`min-h-0 sticky top-0 flex h-screen shrink-0 flex-col border-r py-6 transition-all duration-300 ${
+      className={`sticky top-0 flex h-screen min-h-0 shrink-0 flex-col border-r border-default bg-background py-6 text-primary transition-all duration-300 ${
         collapsed ? "w-20 px-3" : "w-64 px-6"
-      } ${
-        darkMode
-          ? "border-[#34363b] bg-black text-white"
-          : "border-gray-200 bg-white text-gray-900"
       }`}
     >
       {/* Discover */}
       <div className={collapsed ? "mb-2" : "mb-8"}>
         {!collapsed && (
-          <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
+          <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-wider text-muted">
             Discover
           </p>
         )}
@@ -59,7 +51,7 @@ function Sidebar({ darkMode, onNavigate, collapsed }) {
       {/* Library */}
       <div>
         {!collapsed && (
-          <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
+          <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-wider text-muted">
             Your Library
           </p>
         )}

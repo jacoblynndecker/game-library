@@ -3,13 +3,13 @@ import logo from "../assets/game-library-logo.png";
 function LoadingScreen() {
   return (
     <div
-      className="flex min-h-screen flex-col items-center justify-center gap-6 bg-black text-white"
+      className="flex min-h-screen flex-col items-center justify-center gap-6 bg-background text-primary"
       role="status"
       aria-live="polite"
     >
       {/* Logo with animated loading ring */}
       <div className="relative flex h-36 w-36 items-center justify-center">
-        <div className="absolute h-full w-full animate-spin rounded-full border-2 border-transparent border-t-violet-500" />
+        <div className="absolute h-full w-full animate-spin rounded-full border-2 border-transparent border-t-[var(--color-primary)]" />
 
         <img
           src={logo}
@@ -23,7 +23,7 @@ function LoadingScreen() {
           Loading your library
         </h1>
 
-        <p className="text-sm text-gray-500">Getting everything ready...</p>
+        <p className="text-sm text-muted">Getting everything ready...</p>
       </div>
     </div>
   );

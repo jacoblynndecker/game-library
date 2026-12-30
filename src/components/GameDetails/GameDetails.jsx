@@ -66,35 +66,6 @@ function GameDetailsContent({
 
   const canExpandAbout = aboutText.length > 350;
 
-  // Theme classes shared with the child components.
-  const theme = darkMode
-    ? {
-        page: "bg-black text-white",
-        sectionBorder: "border-white/10",
-        heading: "text-white",
-        body: "text-gray-300",
-        muted: "text-gray-400",
-        subtle: "text-gray-500",
-        border: "border-[#34363b]",
-        accent: "text-violet-400",
-        label: "text-violet-400",
-        chip: "border-[#34363b] bg-[#1e1f22]/80 text-gray-300 hover:border-violet-500 hover:text-violet-400",
-        modeChip: "border-violet-500/30 bg-violet-500/10 text-violet-300",
-      }
-    : {
-        page: "bg-gray-100 text-gray-900",
-        sectionBorder: "border-white/30",
-        heading: "text-white",
-        body: "text-gray-200",
-        muted: "text-gray-300",
-        subtle: "text-gray-300",
-        border: "border-gray-300",
-        accent: "text-violet-300",
-        label: "text-violet-300",
-        chip: "border-white/20 bg-white/10 text-gray-100 hover:border-violet-300 hover:text-violet-200",
-        modeChip: "border-violet-300/30 bg-violet-500/10 text-violet-200",
-      };
-
   // Format the release date for display.
   const formattedReleaseDate = game.released
     ? new Date(game.released).toLocaleDateString("en-US", {
@@ -117,7 +88,7 @@ function GameDetailsContent({
   }
 
   return (
-    <div className={`relative min-h-screen overflow-hidden ${theme.page}`}>
+    <div className="relative min-h-screen overflow-hidden bg-background text-primary">
       {/* Full-page artwork background */}
       <div
         className="absolute inset-0 -z-0 bg-cover bg-center bg-no-repeat"
@@ -146,11 +117,7 @@ function GameDetailsContent({
           hasTrailer={Boolean(trailerId)}
         />
 
-        <GameInfo
-          game={game}
-          formattedReleaseDate={formattedReleaseDate}
-          theme={theme}
-        />
+        <GameInfo game={game} formattedReleaseDate={formattedReleaseDate} />
 
         <GameAbout
           game={game}
@@ -158,8 +125,6 @@ function GameDetailsContent({
           aboutExpanded={aboutExpanded}
           setAboutExpanded={setAboutExpanded}
           canExpandAbout={canExpandAbout}
-          darkMode={darkMode}
-          theme={theme}
         />
 
         <GameGallery
@@ -167,8 +132,6 @@ function GameDetailsContent({
           activeMediaIndex={activeMediaIndex}
           setActiveMediaIndex={setActiveMediaIndex}
           gameTitle={game.title}
-          borderClass={theme.border}
-          labelClass={theme.label}
         />
       </div>
     </div>

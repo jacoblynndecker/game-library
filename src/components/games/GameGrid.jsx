@@ -11,25 +11,18 @@ const GRID_SIZE_CLASSES = {
 };
 
 // Shared styling for pagination buttons.
-function getPaginationButtonClass(isDisabled, darkMode) {
+function getPaginationButtonClass(isDisabled) {
   const baseClasses =
-    "w-28 rounded-lg px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500";
+    "w-28 rounded-lg border border-default px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]";
 
   if (isDisabled) {
-    return `${baseClasses} cursor-not-allowed ${
-      darkMode ? "bg-[#1e1f22] text-gray-600" : "bg-gray-100 text-gray-400"
-    }`;
+    return `${baseClasses} cursor-not-allowed bg-surface-secondary text-muted`;
   }
 
-  return `${baseClasses} border ${
-    darkMode
-      ? "border-[#34363b] bg-[#1e1f22] text-white hover:border-violet-500 hover:bg-violet-500/10"
-      : "border-gray-300 bg-white text-gray-900 hover:border-violet-600 hover:bg-violet-50 hover:text-violet-700"
-  }`;
+  return `${baseClasses} bg-surface text-primary hover:border-[var(--color-primary)] hover:bg-brand-subtle hover:text-brand`;
 }
 
 function GameGrid({
-  darkMode,
   loading,
   error,
   filteredGames = [],
@@ -61,27 +54,17 @@ function GameGrid({
     <>
       {/* Error message */}
       {error && (
-        <p
-          className={`mt-6 max-w-sm rounded-lg p-4 ${
-            darkMode ? "bg-red-950 text-red-300" : "bg-red-100 text-red-700"
-          }`}
-        >
+        <p className="mt-6 max-w-sm rounded-lg bg-[color-mix(in_srgb,var(--color-danger)_12%,transparent)] p-4 text-danger">
           {error}
         </p>
       )}
 
       {/* Loading message */}
-      {loading && (
-        <p className={`mt-6 ${darkMode ? "text-gray-400" : "text-gray-500"}`}>
-          Loading games...
-        </p>
-      )}
+      {loading && <p className="mt-6 text-secondary">Loading games...</p>}
 
       {/* Empty results message */}
       {!loading && !error && filteredGames.length === 0 && (
-        <p className={`mt-6 ${darkMode ? "text-gray-400" : "text-gray-500"}`}>
-          {emptyMessage}
-        </p>
+        <p className="mt-6 text-secondary">{emptyMessage}</p>
       )}
 
       {/* Game card grid */}
@@ -95,7 +78,6 @@ function GameGrid({
               key={game.id}
               game={game}
               onSelect={setSelectedGame}
-              darkMode={darkMode}
               isFavorite={favorites.includes(game.id)}
               onToggleFavorite={() => toggleFavorite(game.id)}
             />
@@ -110,16 +92,12 @@ function GameGrid({
             type="button"
             onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
             disabled={previousDisabled}
-            className={getPaginationButtonClass(previousDisabled, darkMode)}
+            className={getPaginationButtonClass(previousDisabled)}
           >
             Previous
           </button>
 
-          <span
-            className={`text-sm font-medium ${
-              darkMode ? "text-gray-300" : "text-gray-700"
-            }`}
-          >
+          <span className="text-sm font-medium text-secondary">
             Page {safeCurrentPage} of {totalPages}
           </span>
 
@@ -129,7 +107,7 @@ function GameGrid({
               setCurrentPage((page) => Math.min(totalPages, page + 1))
             }
             disabled={nextDisabled}
-            className={getPaginationButtonClass(nextDisabled, darkMode)}
+            className={getPaginationButtonClass(nextDisabled)}
           >
             Next
           </button>

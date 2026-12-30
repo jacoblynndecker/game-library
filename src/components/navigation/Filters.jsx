@@ -14,7 +14,6 @@ function Filters({
   selectedGenre,
   setSelectedGenre,
   onReset,
-  darkMode,
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isGenreOpen, setIsGenreOpen] = useState(false);
@@ -55,10 +54,6 @@ function Filters({
   const activeFilterCount =
     Number(Boolean(searchTerm.trim())) + Number(selectedGenre !== "All");
 
-  const surfaceClass = darkMode
-    ? "border-[#34363b] bg-[#1e1f22] text-white"
-    : "border-gray-200 bg-white text-gray-900";
-
   return (
     <div ref={dropdownRef} className="shrink-0">
       {/* Filters toggle */}
@@ -70,10 +65,8 @@ function Filters({
         }}
         className={`relative flex items-center gap-2 rounded-lg border px-3 py-2.5 transition focus:outline-none ${
           isOpen
-            ? "border-violet-500 ring-2 ring-violet-500"
-            : darkMode
-              ? "border-[#34363b] bg-[#1e1f22] text-gray-200 hover:bg-[#292a2e]"
-              : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
+            ? "border-[var(--color-primary)] ring-2 ring-[var(--color-primary)]"
+            : "border-default bg-surface text-secondary hover-bg-surface"
         }`}
         aria-expanded={isOpen}
         aria-controls="filters-panel"
@@ -89,7 +82,7 @@ function Filters({
         />
 
         {activeFilterCount > 0 && (
-          <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-violet-600 px-1 text-xs text-white">
+          <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs text-white">
             {activeFilterCount}
           </span>
         )}
@@ -99,11 +92,11 @@ function Filters({
       {isOpen && (
         <div
           id="filters-panel"
-          className={`absolute left-0 top-full z-50 mt-2 w-full rounded-xl border p-4 shadow-xl ${surfaceClass}`}
+          className="absolute left-0 top-full z-50 mt-2 w-full rounded-xl border border-default bg-surface p-4 text-primary shadow-xl"
         >
           {/* Genre filter */}
           <div className="max-w-[200px]">
-            <label className="mb-2 block pl-0.5 text-xs font-medium uppercase tracking-wide text-gray-400">
+            <label className="mb-2 block pl-0.5 text-xs font-medium uppercase tracking-wide text-muted">
               Genre
             </label>
 
@@ -111,10 +104,10 @@ function Filters({
               <button
                 type="button"
                 onClick={() => setIsGenreOpen((prev) => !prev)}
-                className={`flex w-full items-center justify-between rounded-lg border px-3 py-2.5 text-sm transition ${
+                className={`flex w-full items-center justify-between rounded-lg border border-default px-3 py-2.5 text-sm transition ${
                   isGenreOpen
-                    ? "border-violet-500 ring-1 ring-violet-500"
-                    : surfaceClass
+                    ? "border-[var(--color-primary)] ring-1 ring-[var(--color-primary)]"
+                    : "bg-surface text-primary hover-bg-surface"
                 }`}
                 aria-label="Select genre"
                 aria-expanded={isGenreOpen}
@@ -135,7 +128,7 @@ function Filters({
               {isGenreOpen && (
                 <div
                   id="genre-options-panel"
-                  className={`absolute left-0 top-full z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-lg border py-1 shadow-lg ${surfaceClass}`}
+                  className="absolute left-0 top-full z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-lg border border-default bg-surface py-1 text-primary shadow-lg"
                   style={{ scrollbarWidth: "none" }}
                 >
                   {genres.map((genre) => (
@@ -148,16 +141,14 @@ function Filters({
                       }}
                       className={`flex w-full items-center justify-between px-3 py-2 text-left text-sm transition ${
                         selectedGenre === genre
-                          ? "bg-violet-500/10 text-violet-500"
-                          : darkMode
-                            ? "hover:bg-[#292a2e]"
-                            : "hover:bg-gray-100"
+                          ? "bg-brand-subtle text-brand"
+                          : "text-secondary hover-bg-surface"
                       }`}
                     >
                       {genre === "All" ? "All Genres" : genre}
 
                       {selectedGenre === genre && (
-                        <Check size={15} className="text-violet-500" />
+                        <Check size={15} className="text-brand" />
                       )}
                     </button>
                   ))}
@@ -168,11 +159,7 @@ function Filters({
 
           {/* Reset filters */}
           <div className="mt-4 flex items-center justify-between">
-            <span
-              className={`text-xs ${
-                darkMode ? "text-gray-400" : "text-gray-500"
-              }`}
-            >
+            <span className="text-xs text-muted">
               {activeFilterCount} active{" "}
               {activeFilterCount === 1 ? "filter" : "filters"}
             </span>
@@ -184,11 +171,7 @@ function Filters({
                 closeDropdowns();
               }}
               disabled={activeFilterCount === 0}
-              className={`flex items-center gap-1.5 rounded-md border px-2.5 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${
-                darkMode
-                  ? "border-[#34363b] bg-[#1e1f22] text-gray-300 hover:border-violet-500/60 hover:bg-[#292a2e] hover:text-violet-400"
-                  : "border-gray-300 bg-white text-gray-600 hover:border-violet-400 hover:bg-violet-50 hover:text-violet-700"
-              }`}
+              className="flex items-center gap-1.5 rounded-md border border-default bg-surface px-2.5 py-2 text-sm font-medium text-secondary transition hover:border-[var(--color-primary)] hover:bg-brand-subtle hover:text-brand disabled:cursor-not-allowed disabled:opacity-50"
             >
               <RotateCcw size={14} />
               Reset Filters

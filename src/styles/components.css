@@ -101,7 +101,6 @@
 
 .input {
   width: 100%;
-  padding: var(--spacing-3) var(--spacing-4);
 
   background-color: var(--color-surface);
   color: var(--color-text-primary);
@@ -165,21 +164,4 @@
 .badge-danger {
   background-color: #fee2e2;
   color: #991b1b;
-}
-
-
-/* =================================
-   Theme-Aware Text
-================================= */
-
-.text-primary {
-  color: var(--color-text-primary);
-}
-
-.text-secondary {
-  color: var(--color-text-secondary);
-}
-
-.text-muted {
-  color: var(--color-text-muted);
 }

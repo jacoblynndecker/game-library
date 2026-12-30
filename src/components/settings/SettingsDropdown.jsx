@@ -10,10 +10,6 @@ function SettingsDropdown({
   onToggle,
   containerRef,
 }) {
-  const surfaceClass = darkMode
-    ? "border-[#34363b] bg-[#1e1f22] text-white"
-    : "border-gray-200 bg-white text-gray-900";
-
   return (
     <div ref={containerRef} className="relative">
       <button
@@ -21,10 +17,8 @@ function SettingsDropdown({
         onClick={onToggle}
         className={`flex h-10 w-10 items-center justify-center rounded-lg transition ${
           isOpen
-            ? "bg-violet-500/10 text-violet-500"
-            : darkMode
-              ? "text-gray-300 hover:bg-[#1e1f22]"
-              : "text-gray-600 hover:bg-gray-100"
+            ? "bg-brand-subtle text-brand"
+            : "text-secondary hover-bg-surface"
         }`}
         aria-label="Settings"
         aria-expanded={isOpen}
@@ -34,44 +28,36 @@ function SettingsDropdown({
       </button>
 
       {isOpen && (
-        <div
-          className={`absolute right-0 top-12 z-50 w-64 rounded-xl border p-4 shadow-xl ${surfaceClass}`}
-        >
+        <div className="absolute right-0 top-12 z-50 w-64 rounded-xl border border-default bg-surface p-4 text-primary shadow-xl">
           {/* Settings heading */}
           <div className="mb-4 flex items-center justify-center gap-2">
-            <Settings size={17} className="text-violet-500" />
+            <Settings size={17} className="text-brand" />
             <h3 className="text-sm font-semibold">Settings</h3>
           </div>
 
           {/* Appearance */}
-          <div
-            className={`mb-3 border-t pt-3 ${
-              darkMode ? "border-[#34363b]" : "border-gray-200"
-            }`}
-          >
-            <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-400">
+          <div className="mb-3 border-t border-default pt-3">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">
               Appearance
             </p>
 
             <button
               type="button"
               onClick={onToggleDarkMode}
-              className={`flex w-full items-center justify-between rounded-lg px-2 py-2 transition ${
-                darkMode ? "hover:bg-[#292a2e]" : "hover:bg-gray-100"
-              }`}
+              className="flex w-full items-center justify-between rounded-lg px-2 py-2 transition hover-bg-surface"
             >
               <div className="flex items-center gap-3">
                 {darkMode ? (
-                  <Moon size={17} className="text-gray-400" />
+                  <Moon size={17} className="text-secondary" />
                 ) : (
-                  <Sun size={17} className="text-amber-500" />
+                  <Sun size={17} className="text-warning" />
                 )}
                 <span className="text-sm">Dark Mode</span>
               </div>
 
               <div
                 className={`relative h-5 w-9 rounded-full transition ${
-                  darkMode ? "bg-violet-600" : "bg-gray-300"
+                  darkMode ? "bg-primary" : "bg-surface-secondary"
                 }`}
               >
                 <span
@@ -84,19 +70,14 @@ function SettingsDropdown({
           </div>
 
           {/* Grid size */}
-          <div
-            className={`border-t pt-3 ${
-              darkMode ? "border-[#34363b]" : "border-gray-200"
-            }`}
-          >
-            <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-400">
+          <div className="border-t border-default pt-3">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">
               Grid Size
             </p>
 
             <GridSizeSelector
               gridSize={gridSize}
               onGridSizeChange={setGridSize}
-              darkMode={darkMode}
             />
           </div>
         </div>

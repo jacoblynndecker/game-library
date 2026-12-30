@@ -72,6 +72,8 @@
 
   --color-primary: var(--color-brand-600);
   --color-primary-hover: var(--color-brand-700);
+
+  --platform-icon-filter: invert(0.75);
 }
 
 
@@ -95,4 +97,6 @@
 
   --color-primary: var(--color-brand-500);
   --color-primary-hover: #a78bfa;
+
+  --platform-icon-filter: none;
 }
