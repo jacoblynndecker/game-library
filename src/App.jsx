@@ -38,29 +38,22 @@ function App() {
   // 2. Application state
   // ============================================================
 
-  // Tracks whether the user was authenticated during the previous render.
   const [wasAuthenticated, setWasAuthenticated] = useState(isAuthenticated);
-
-  // Stores the currently selected game.
   const [selectedGame, setSelectedGame] = useState(null);
 
-  // Stores global search and genre filter values.
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedGenre, setSelectedGenre] = useState("All");
 
-  // Stores the sidebar's collapsed state.
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
     return localStorage.getItem("sidebarCollapsed") === "true";
   });
 
-  // Controls whether the application loading screen is displayed.
   const [showLoadingScreen, setShowLoadingScreen] = useState(false);
 
   // ============================================================
   // 3. Custom hooks
   // ============================================================
 
-  // Load the authenticated user's profile.
   const { profile, profileAuth0Id } = useAuthProfile({
     authLoading,
     isAuthenticated,
@@ -68,7 +61,6 @@ function App() {
     getAccessTokenSilently,
   });
 
-  // Load and synchronize the user's preferences.
   const {
     darkMode,
     setDarkMode,
@@ -86,7 +78,6 @@ function App() {
     wasAuthenticated,
   });
 
-  // Load and synchronize the user's favorites.
   const {
     favorites,
     setFavorites,
@@ -102,22 +93,30 @@ function App() {
     getAccessTokenSilently,
   });
 
-  // Fetch the game library and selected game's details.
   const { games, loading, error, gameDetails, detailsLoading, detailsError } =
     useGames({
       selectedGame,
     });
 
   // ============================================================
+  // 3.1 Global theme
+  // ============================================================
+
+  useEffect(() => {
+    const root = document.documentElement;
+
+    root.classList.toggle("dark", darkMode);
+    root.classList.toggle("light", !darkMode);
+  }, [darkMode]);
+
+  // ============================================================
   // 4. Event handlers
   // ============================================================
 
-  // Update the global search text as the user types.
   function handleSearchChange(value) {
     setSearchTerm(value);
   }
 
-  // Navigate to Explore when the user submits a non-empty search.
   function handleSearchSubmit() {
     if (!searchTerm.trim()) return;
 
@@ -132,16 +131,13 @@ function App() {
   // 5. Guest preferences and local storage
   // ============================================================
 
-  // Save the sidebar preference locally for all users.
   useEffect(() => {
     if (!authLoading) {
       localStorage.setItem("sidebarCollapsed", sidebarCollapsed);
     }
   }, [sidebarCollapsed, authLoading]);
 
-  // Handle guest data persistence and restore guest preferences after logout.
   useEffect(() => {
-    // Detect when a guest signs in.
     if (isAuthenticated) {
       if (!wasAuthenticated) {
         const timer = setTimeout(() => {
@@ -154,14 +150,11 @@ function App() {
       return;
     }
 
-    // Detect when an authenticated user logs out.
     if (wasAuthenticated) {
       const timer = setTimeout(() => {
-        // Restore guest favorites.
         const savedFavorites = localStorage.getItem("favorites");
         setFavorites(savedFavorites ? JSON.parse(savedFavorites) : []);
 
-        // Restore guest preferences.
         const savedDarkMode = localStorage.getItem("darkMode");
         const savedGridSize = localStorage.getItem("gridSize");
         const savedSidebarCollapsed = localStorage.getItem("sidebarCollapsed");
@@ -176,7 +169,6 @@ function App() {
 
         setSidebarCollapsed(savedSidebarCollapsed === "true");
 
-        // Reset account loading markers for the next login.
         setSettingsLoadedForUser(null);
         setFavoritesLoadedForUser(null);
 
@@ -186,7 +178,6 @@ function App() {
       return () => clearTimeout(timer);
     }
 
-    // Save favorites locally when using the application as a guest.
     localStorage.setItem("favorites", JSON.stringify(favorites));
   }, [
     favorites,
@@ -203,7 +194,6 @@ function App() {
   // 6. Application loading state
   // ============================================================
 
-  // Determine whether authenticated account data is still loading.
   const accountDataLoading =
     isAuthenticated &&
     (profileAuth0Id !== user?.sub ||
@@ -211,29 +201,12 @@ function App() {
       settingsLoadedForUser !== profile.id ||
       favoritesLoadedForUser !== profile.id);
 
-  // Determine whether guest data is being restored after logout.
   const guestDataLoading = !isAuthenticated && wasAuthenticated;
 
-  // Delay showing the loading screen to prevent brief flashes.
-  useEffect(() => {
-    const isAppLoading = authLoading || accountDataLoading || guestDataLoading;
+  const isAppLoading = authLoading || accountDataLoading || guestDataLoading;
 
-    if (isAppLoading) {
-      const timer = setTimeout(() => {
-        setShowLoadingScreen(true);
-      }, 200);
-
-      return () => clearTimeout(timer);
-    }
-
-    // Preserve the existing loading-screen transition behavior.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setShowLoadingScreen(false);
-  }, [authLoading, accountDataLoading, guestDataLoading]);
-
-  // Display the loading screen while authentication or account data loads.
-  if (authLoading || accountDataLoading || guestDataLoading) {
-    return showLoadingScreen ? <LoadingScreen /> : null;
+  if (isAppLoading) {
+    return <LoadingScreen />;
   }
 
   // ============================================================
@@ -241,17 +214,12 @@ function App() {
   // ============================================================
 
   return (
-    <div
-      className={`flex min-h-screen ${darkMode ? "bg-black" : "bg-gray-100"}`}
-    >
-      {/* Sidebar navigation */}
+    <div className="flex min-h-screen">
       <Sidebar
-        darkMode={darkMode}
         onNavigate={() => setSelectedGame(null)}
         collapsed={sidebarCollapsed}
       />
 
-      {/* Main application area */}
       <div className="min-w-0 flex-1">
         <TopBar
           darkMode={darkMode}
@@ -275,19 +243,18 @@ function App() {
                 : "w-full px-4 py-6 sm:px-6 sm:py-8 lg:px-8 xl:px-10"
             }
           >
-            {/* Display the selected game's details instead of the page routes. */}
             {selectedGame ? (
               detailsLoading ? (
                 <div className="flex min-h-[400px] items-center justify-center">
-                  <p className="text-gray-400">Loading game details...</p>
+                  <p className="text-secondary">Loading game details...</p>
                 </div>
               ) : detailsError ? (
                 <div className="flex min-h-[400px] flex-col items-center justify-center gap-4">
-                  <p className="text-red-500">{detailsError}</p>
+                  <p className="text-danger">{detailsError}</p>
 
                   <button
                     onClick={() => setSelectedGame(null)}
-                    className="rounded-lg bg-violet-600 px-4 py-2 text-white transition hover:bg-violet-700"
+                    className="btn btn-primary"
                   >
                     Back to Games
                   </button>
@@ -303,7 +270,6 @@ function App() {
               ) : null
             ) : (
               <Routes>
-                {/* Home page */}
                 <Route
                   path="/"
                   element={
@@ -313,7 +279,6 @@ function App() {
                       error={error}
                       favorites={favorites}
                       toggleFavorite={toggleFavorite}
-                      darkMode={darkMode}
                       setSelectedGame={setSelectedGame}
                       gridSize={gridSize}
                       displayName={
@@ -323,7 +288,6 @@ function App() {
                   }
                 />
 
-                {/* Explore page */}
                 <Route
                   path="/explore"
                   element={
@@ -333,7 +297,6 @@ function App() {
                       error={error}
                       favorites={favorites}
                       toggleFavorite={toggleFavorite}
-                      darkMode={darkMode}
                       setSelectedGame={setSelectedGame}
                       gridSize={gridSize}
                       searchTerm={searchTerm}
@@ -342,7 +305,6 @@ function App() {
                   }
                 />
 
-                {/* Favorites page */}
                 <Route
                   path="/favorites"
                   element={
@@ -352,7 +314,6 @@ function App() {
                       error={error}
                       favorites={favorites}
                       toggleFavorite={toggleFavorite}
-                      darkMode={darkMode}
                       setSelectedGame={setSelectedGame}
                       gridSize={gridSize}
                       setGridSize={setGridSize}

@@ -11,8 +11,6 @@ function GameGallery({
   activeMediaIndex,
   setActiveMediaIndex,
   gameTitle,
-  borderClass,
-  labelClass,
 }) {
   const activeMedia = mediaItems[activeMediaIndex];
 
@@ -74,13 +72,11 @@ function GameGallery({
       className="px-6 py-16 md:px-12 lg:px-20 lg:py-24"
     >
       <div className="mb-12 text-center">
-        <p
-          className={`mb-3 text-xs font-bold uppercase tracking-[0.25em] ${labelClass}`}
-        >
+        <p className="mb-3 text-xs font-bold uppercase tracking-[0.25em] text-brand">
           GALLERY
         </p>
 
-        <h2 className="text-3xl font-black text-white sm:text-4xl">Media</h2>
+        <h2 className="text-3xl font-black text-primary sm:text-4xl">Media</h2>
       </div>
 
       <div className="mx-auto grid max-w-[1500px] grid-cols-1 items-center gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,4fr)_minmax(0,1fr)] lg:gap-6">
@@ -101,9 +97,7 @@ function GameGallery({
           </button>
         )}
 
-        <div
-          className={`relative col-span-1 mx-auto aspect-video w-full overflow-hidden rounded-2xl border bg-black shadow-2xl ${borderClass}`}
-        >
+        <div className="relative col-span-1 mx-auto aspect-video w-full overflow-hidden rounded-2xl border border-default bg-black shadow-2xl">
           {activeMedia?.type === "image" && (
             <img
               src={activeMedia.url}
@@ -186,7 +180,7 @@ function GameGallery({
               aria-pressed={activeMediaIndex === index}
               className={`relative h-20 w-32 shrink-0 overflow-hidden rounded-lg border-2 transition ${
                 activeMediaIndex === index
-                  ? "border-violet-500 opacity-100"
+                  ? "border-[var(--color-primary)] opacity-100"
                   : "border-transparent opacity-60"
               }`}
             >

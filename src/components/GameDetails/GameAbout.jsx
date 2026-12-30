@@ -6,34 +6,26 @@ function GameAbout({
   aboutExpanded,
   setAboutExpanded,
   canExpandAbout,
-  darkMode,
-  theme,
 }) {
   return (
-    <section
-      className={`border-b px-6 py-16 backdrop-blur-none md:px-12 lg:px-20 lg:py-20 ${theme.sectionBorder}`}
-    >
+    <section className="border-b border-default px-6 py-16 backdrop-blur-none md:px-12 lg:px-20 lg:py-20">
       <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1.5fr_1fr] lg:gap-20">
         {/* Game description */}
         <div>
-          <p
-            className={`mb-4 text-xs font-bold uppercase tracking-[0.25em] ${theme.label}`}
-          >
+          <p className="mb-4 text-xs font-bold uppercase tracking-[0.25em] text-brand">
             About
           </p>
 
-          <h2
-            className={`mb-7 text-3xl font-black sm:text-4xl ${theme.heading}`}
-          >
+          <h2 className="mb-7 text-3xl font-black text-primary sm:text-4xl">
             {game.title}
           </h2>
 
           {aboutText ? (
             <div className="max-w-3xl">
               <p
-                className={`whitespace-pre-line text-base leading-8 ${
-                  theme.body
-                } ${!aboutExpanded && canExpandAbout ? "line-clamp-5" : ""}`}
+                className={`whitespace-pre-line text-base leading-8 text-secondary ${
+                  !aboutExpanded && canExpandAbout ? "line-clamp-5" : ""
+                }`}
               >
                 {aboutText}
               </p>
@@ -43,11 +35,7 @@ function GameAbout({
                   type="button"
                   onClick={() => setAboutExpanded((prev) => !prev)}
                   aria-expanded={aboutExpanded}
-                  className={`mt-5 flex w-full items-center gap-2 border-t pt-4 text-sm font-semibold transition-colors ${
-                    darkMode
-                      ? "border-white/10 text-gray-300 hover:text-violet-400"
-                      : "border-white/20 text-gray-200 hover:text-violet-300"
-                  }`}
+                  className="mt-5 flex w-full items-center gap-2 border-t border-default pt-4 text-sm font-semibold text-secondary transition-colors hover:text-brand"
                 >
                   <span>{aboutExpanded ? "Read less" : "Read more"}</span>
 
@@ -61,7 +49,7 @@ function GameAbout({
               )}
             </div>
           ) : (
-            <p className={`text-sm ${theme.muted}`}>
+            <p className="text-sm text-muted">
               No additional information is available for this game.
             </p>
           )}
@@ -71,9 +59,7 @@ function GameAbout({
         <div className="space-y-9">
           {game.gameModes?.length > 0 && (
             <div>
-              <h3
-                className={`mb-4 text-xs font-bold uppercase tracking-widest ${theme.subtle}`}
-              >
+              <h3 className="mb-4 text-xs font-bold uppercase tracking-widest text-muted">
                 Game modes
               </h3>
 
@@ -81,7 +67,7 @@ function GameAbout({
                 {game.gameModes.map((mode) => (
                   <span
                     key={mode}
-                    className={`rounded-full border px-4 py-2 text-sm font-medium ${theme.modeChip}`}
+                    className="rounded-full border border-[color-mix(in_srgb,var(--color-primary)_30%,transparent)] bg-brand-subtle px-4 py-2 text-sm font-medium text-brand"
                   >
                     {mode}
                   </span>
@@ -92,9 +78,7 @@ function GameAbout({
 
           {game.themes?.length > 0 && (
             <div>
-              <h3
-                className={`mb-4 text-xs font-bold uppercase tracking-widest ${theme.subtle}`}
-              >
+              <h3 className="mb-4 text-xs font-bold uppercase tracking-widest text-muted">
                 Themes
               </h3>
 
@@ -102,7 +86,7 @@ function GameAbout({
                 {game.themes.map((themeName) => (
                   <span
                     key={themeName}
-                    className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors ${theme.chip}`}
+                    className="rounded-full border border-default bg-surface-secondary px-4 py-2 text-sm font-medium text-secondary transition-colors hover:border-[var(--color-primary)] hover:text-brand"
                   >
                     {themeName}
                   </span>
@@ -113,9 +97,7 @@ function GameAbout({
 
           {game.perspectives?.length > 0 && (
             <div>
-              <h3
-                className={`mb-4 text-xs font-bold uppercase tracking-widest ${theme.subtle}`}
-              >
+              <h3 className="mb-4 text-xs font-bold uppercase tracking-widest text-muted">
                 Perspectives
               </h3>
 
@@ -123,7 +105,7 @@ function GameAbout({
                 {game.perspectives.map((perspective) => (
                   <span
                     key={perspective}
-                    className={`rounded-full border px-4 py-2 text-sm font-medium ${theme.chip}`}
+                    className="rounded-full border border-default bg-surface-secondary px-4 py-2 text-sm font-medium text-secondary transition-colors hover:border-[var(--color-primary)] hover:text-brand"
                   >
                     {perspective}
                   </span>

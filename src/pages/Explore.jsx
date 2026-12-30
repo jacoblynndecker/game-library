@@ -22,7 +22,6 @@ function Explore({
   error,
   favorites = [],
   toggleFavorite,
-  darkMode,
   setSelectedGame,
   gridSize,
   searchTerm = "",
@@ -40,17 +39,10 @@ function Explore({
   return (
     <>
       {!loading && !error && (
-        <p
-          className={`mt-4 text-sm ${
-            darkMode ? "text-gray-400" : "text-gray-500"
-          }`}
-        >
-          {gameCountMessage}
-        </p>
+        <p className="mt-4 text-sm text-muted">{gameCountMessage}</p>
       )}
 
       <GameGrid
-        darkMode={darkMode}
         loading={loading}
         error={error}
         filteredGames={filteredGames}

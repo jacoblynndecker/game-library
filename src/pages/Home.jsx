@@ -15,7 +15,6 @@ function Home({
   error,
   favorites = [],
   toggleFavorite,
-  darkMode,
   setSelectedGame,
   gridSize = "medium",
   displayName,
@@ -25,29 +24,21 @@ function Home({
   return (
     <section>
       {/* Welcome message and link to the game catalog */}
-      <div
-        className={`rounded-2xl p-8 ${
-          darkMode ? "bg-[#1e1f22] text-white" : "bg-white text-gray-900"
-        }`}
-      >
+      <div className="rounded-2xl bg-surface p-8 text-primary">
         <h1 className="text-3xl font-bold">
           {displayName
             ? `Welcome back, ${displayName}`
             : "Welcome to Game Library"}
         </h1>
 
-        <p
-          className={`mt-3 max-w-2xl ${
-            darkMode ? "text-gray-300" : "text-gray-600"
-          }`}
-        >
+        <p className="mt-3 max-w-2xl text-secondary">
           Discover games, explore new favorites, and keep track of the games you
           love.
         </p>
 
         <Link
           to="/explore"
-          className="mt-6 inline-block rounded-lg bg-violet-600 px-5 py-3 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-violet-700 hover:shadow-md"
+          className="mt-6 inline-block rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:brightness-110 hover:shadow-md"
         >
           Explore Games
         </Link>
@@ -57,44 +48,30 @@ function Home({
       <div className="mt-10">
         <div className="mb-2 flex items-end justify-between">
           <div>
-            <h2
-              className={`text-2xl font-bold ${
-                darkMode ? "text-white" : "text-gray-900"
-              }`}
-            >
-              Popular Games
-            </h2>
+            <h2 className="text-2xl font-bold text-primary">Popular Games</h2>
 
-            <p
-              className={`mt-1 text-sm ${
-                darkMode ? "text-gray-400" : "text-gray-500"
-              }`}
-            >
+            <p className="mt-1 text-sm text-muted">
               Based on IGDB rating counts
             </p>
           </div>
 
           <Link
             to="/explore"
-            className="mb-1 inline-flex items-center gap-2 text-sm font-semibold text-violet-500 transition-colors hover:text-violet-400"
+            className="mb-1 inline-flex items-center gap-2 text-sm font-semibold text-brand transition-colors hover:brightness-110"
           >
             View All Games
             <ArrowRight size={16} />
           </Link>
         </div>
 
-        {loading && (
-          <p className={`mt-4 ${darkMode ? "text-gray-400" : "text-gray-500"}`}>
-            Loading games...
-          </p>
-        )}
+        {loading && <p className="mt-4 text-muted">Loading games...</p>}
 
-        {error && <p className="mt-4 text-red-500">{error}</p>}
+        {error && <p className="mt-4 text-danger">{error}</p>}
 
         {!loading && !error && (
           <div
             className={`popular-games-scroll mt-5 flex gap-5 overflow-x-auto pb-4 ${
-              darkMode
+              document.documentElement.classList.contains("dark")
                 ? "popular-games-scroll-dark"
                 : "popular-games-scroll-light"
             }`}
@@ -104,7 +81,6 @@ function Home({
                 <GameCard
                   game={game}
                   onSelect={setSelectedGame}
-                  darkMode={darkMode}
                   isFavorite={favorites.includes(game.id)}
                   onToggleFavorite={() => toggleFavorite(game.id)}
                 />

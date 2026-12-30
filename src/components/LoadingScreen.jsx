@@ -9,7 +9,7 @@ function LoadingScreen() {
     >
       {/* Logo with animated loading ring */}
       <div className="relative flex h-36 w-36 items-center justify-center">
-        <div className="absolute h-full w-full animate-spin rounded-full border-2 border-transparent border-t-violet-500" />
+        <div className="absolute h-full w-full animate-spin rounded-full border-2 border-transparent border-t-[var(--color-primary)]" />
 
         <img
           src={logo}
@@ -23,7 +23,7 @@ function LoadingScreen() {
           Loading your library
         </h1>
 
-        <p className="text-sm text-gray-500">Getting everything ready...</p>
+        <p className="text-sm text-gray-400">Getting everything ready...</p>
       </div>
     </div>
   );

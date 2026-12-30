@@ -1,9 +1,8 @@
 import { platformIcons } from "../../utils/PlatformIcons";
 import nintendoSwitch from "../../assets/Nintendo_Switch_logo.svg";
 
-function PlatformIcon({ platform, darkMode, family, iconClassName }) {
-  const iconColorClass =
-    iconClassName ?? (darkMode ? "text-gray-200" : "text-neutral-700");
+function PlatformIcon({ platform, family, iconClassName }) {
+  const iconColorClass = iconClassName ?? "text-secondary";
 
   // Nintendo uses a custom SVG asset.
   if (family === "nintendo") {
@@ -17,7 +16,7 @@ function PlatformIcon({ platform, darkMode, family, iconClassName }) {
           width: 28,
           height: 28,
           objectFit: "contain",
-          filter: darkMode ? "none" : "invert(0.75)",
+          filter: "var(--platform-icon-filter)",
         }}
       />
     );

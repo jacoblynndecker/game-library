@@ -6,7 +6,7 @@ const gridSizes = [
   { value: "large", label: "Large", Icon: Square },
 ];
 
-function GridSizeSelector({ gridSize, onGridSizeChange, darkMode }) {
+function GridSizeSelector({ gridSize, onGridSizeChange }) {
   return (
     <div
       role="group"
@@ -22,10 +22,8 @@ function GridSizeSelector({ gridSize, onGridSizeChange, darkMode }) {
           aria-pressed={gridSize === value}
           className={`flex flex-col items-center gap-1 rounded-lg border py-2 transition ${
             gridSize === value
-              ? "border-violet-500 bg-violet-500/10 text-violet-500"
-              : darkMode
-                ? "border-[#34363b] text-gray-400 hover:bg-[#292a2e]"
-                : "border-gray-200 text-gray-500 hover:bg-gray-100"
+              ? "border-[var(--color-primary)] bg-brand-subtle text-brand"
+              : "border-default text-secondary hover-bg-surface"
           }`}
         >
           <Icon size={17} />

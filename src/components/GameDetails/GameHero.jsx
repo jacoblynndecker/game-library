@@ -37,7 +37,7 @@ function GameHero({
       <div className="w-full px-6 pb-16 pt-28 md:px-12 lg:px-16 lg:pb-24 xl:px-20">
         <div className="max-w-7xl">
           {/* Genres */}
-          <p className="mb-7 text-xs font-bold uppercase tracking-[0.25em] text-violet-400 sm:text-sm">
+          <p className="mb-7 text-xs font-bold uppercase tracking-[0.25em] text-brand sm:text-sm">
             {game.genres?.length
               ? game.genres.join(" / ")
               : game.genre || "Video Game"}
@@ -69,23 +69,28 @@ function GameHero({
                     return (
                       <span
                         key={star}
-                        className="relative shrink-0"
+                        className="relative inline-block shrink-0"
                         style={{
                           width: starSize,
                           height: starSize,
                         }}
                       >
-                        <Star size={starSize} className="text-gray-500" />
+                        {/* Empty star */}
+                        <Star
+                          size={starSize}
+                          className="absolute inset-0 text-gray-500"
+                        />
 
+                        {/* Partially filled star */}
                         <span
                           className="absolute inset-0 overflow-hidden"
                           style={{
-                            width: `${fillPercentage}%`,
+                            clipPath: `inset(0 ${100 - fillPercentage}% 0 0)`,
                           }}
                         >
                           <Star
                             size={starSize}
-                            className="fill-violet-400 text-violet-400"
+                            className="fill-[var(--color-primary)] text-[var(--color-primary)]"
                           />
                         </span>
                       </span>
@@ -120,8 +125,8 @@ function GameHero({
               title={isFavorite ? "Remove from favorites" : "Add to favorites"}
               className={`group flex size-14 items-center justify-center rounded-full border backdrop-blur-md transition duration-300 hover:scale-110 active:scale-90 ${
                 isFavorite
-                  ? "border-violet-400/50 bg-violet-500/20 text-violet-400 shadow-lg shadow-violet-500/20"
-                  : "border-white/30 bg-white/10 text-white hover:border-violet-400 hover:bg-violet-500/20 hover:text-violet-400"
+                  ? "border-[color-mix(in_srgb,var(--color-primary)_50%,transparent)] bg-brand-subtle text-brand shadow-lg shadow-[color-mix(in_srgb,var(--color-primary)_20%,transparent)]"
+                  : "border-white/30 bg-white/10 text-white hover:border-[var(--color-primary)] hover:bg-brand-subtle hover:text-brand"
               }`}
             >
               <Heart
@@ -164,7 +169,6 @@ function GameHero({
                           PLATFORM_LABELS[item.family] ?? item.platform.name,
                       }}
                       family={item.family}
-                      darkMode={true}
                       iconClassName="text-white"
                     />
                   </div>
