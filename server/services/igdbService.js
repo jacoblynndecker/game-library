@@ -39,13 +39,13 @@ async function fetchIgdbGames(query) {
 // Retrieve the game list used by the Explore page.
 export async function getGames() {
     const query = `
-    fields name, genres.name, cover.image_id, platforms.id, platforms.name;
-    where version_parent = null
-        & cover != null
-        & platforms != null
-        & rating_count > 5;
-    sort rating_count desc;
-    limit 50;
+        fields id, name, genres.name, cover.image_id, platforms.id, platforms.name;
+        where version_parent = null
+            & platforms != null
+            & genres != null
+            & cover != null;
+        sort rating_count desc;
+        limit 500;
     `;
 
     const games = await fetchIgdbGames(query);

@@ -21,6 +21,11 @@ function GameHero({
   // Convert IGDB's 0-100 rating to a 0-5 scale.
   const rating = game.rating != null ? game.rating / 20 : null;
 
+  // Filter out platforms without a supported icon family.
+  const supportedPlatforms = uniquePlatforms.filter(
+    (item) => item.family
+  );
+
   return (
     <section className="relative flex min-h-[680px] items-end lg:min-h-[780px]">
       {/* Back button */}
@@ -150,14 +155,14 @@ function GameHero({
           </div>
 
           {/* Platforms */}
-          {uniquePlatforms.length > 0 && (
+          {supportedPlatforms.length > 0 && (
             <div className="mt-12">
               <p className="mb-6 text-[11px] font-bold uppercase tracking-[0.2em] text-gray-400">
                 Available on
               </p>
 
               <div className="flex flex-wrap items-center gap-8">
-                {uniquePlatforms.map((item) => (
+                {supportedPlatforms.map((item) => (
                   <div
                     key={item.family ?? item.platform.id}
                     className="scale-150"
