@@ -26,6 +26,8 @@ function Explore({
   gridSize,
   searchTerm = "",
   selectedGenre = "All",
+  currentPage,
+  setCurrentPage,
 }) {
   const filteredGames = filterGames(games, searchTerm, selectedGenre);
 
@@ -50,6 +52,8 @@ function Explore({
         toggleFavorite={toggleFavorite}
         setSelectedGame={setSelectedGame}
         gridSize={gridSize}
+        currentPage={currentPage}
+        setCurrentPage={setCurrentPage}
       />
     </>
   );
