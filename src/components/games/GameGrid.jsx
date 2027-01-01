@@ -1,8 +1,15 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import GameCard from "./GameCard";
 
-const CARDS_PER_PAGE = 24;
+const ROWS_PER_PAGE = 4;
+const GRID_GAP = 24;
+
+const CARD_MIN_WIDTHS = {
+  small: 220,
+  medium: 290,
+  large: 360,
+};
 
 const GRID_SIZE_CLASSES = {
   small: "grid-cols-[repeat(auto-fill,minmax(min(100%,220px),1fr))]",
@@ -31,18 +38,68 @@ function GameGrid({
   toggleFavorite,
   gridSize = "medium",
   emptyMessage = "No games found. Try adjusting your search or filters.",
+  currentPage,
+  setCurrentPage,
 }) {
-  const [currentPage, setCurrentPage] = useState(1);
+  const gridRef = useRef(null);
 
-  const totalPages = Math.ceil(filteredGames.length / CARDS_PER_PAGE);
+  // Fallback state until pagination is controlled by the parent.
+  const [internalPage, setInternalPage] = useState(1);
+  const [columnCount, setColumnCount] = useState(1);
+
+  const activePage = currentPage ?? internalPage;
+  const updatePage = setCurrentPage ?? setInternalPage;
+
+  const minCardWidth = CARD_MIN_WIDTHS[gridSize] ?? CARD_MIN_WIDTHS.medium;
+
+  // Calculate how many cards fit across the available grid width.
+  useEffect(() => {
+    const gridElement = gridRef.current;
+
+    if (!gridElement) return;
+
+    function updateColumnCount() {
+      const gridWidth = gridElement.clientWidth;
+
+      if (!gridWidth) return;
+
+      const columns = Math.max(
+        1,
+        Math.floor((gridWidth + GRID_GAP) / (minCardWidth + GRID_GAP)),
+      );
+
+      setColumnCount(columns);
+    }
+
+    updateColumnCount();
+
+    const resizeObserver = new ResizeObserver(updateColumnCount);
+
+    resizeObserver.observe(gridElement);
+
+    return () => resizeObserver.disconnect();
+  }, [minCardWidth]);
+
+  // Adjust the number of games to fit four complete rows.
+  const cardsPerPage = columnCount * ROWS_PER_PAGE;
+
+  const totalPages = Math.ceil(filteredGames.length / cardsPerPage);
 
   // Keep the displayed page within the available page range.
-  const safeCurrentPage = Math.min(currentPage, Math.max(totalPages, 1));
+  const safeCurrentPage = Math.min(activePage, Math.max(totalPages, 1));
 
-  const startIndex = (safeCurrentPage - 1) * CARDS_PER_PAGE;
+  // Correct the stored page if the available results shrink.
+  useEffect(() => {
+    if (!loading && activePage !== safeCurrentPage) {
+      updatePage(safeCurrentPage);
+    }
+  }, [loading, activePage, safeCurrentPage, updatePage]);
+
+  const startIndex = (safeCurrentPage - 1) * cardsPerPage;
+
   const currentGames = filteredGames.slice(
     startIndex,
-    startIndex + CARDS_PER_PAGE,
+    startIndex + cardsPerPage,
   );
 
   const gridClass = GRID_SIZE_CLASSES[gridSize] || GRID_SIZE_CLASSES.medium;
@@ -70,6 +127,7 @@ function GameGrid({
       {/* Game card grid */}
       {!loading && !error && (
         <section
+          ref={gridRef}
           style={{ overflowAnchor: "none" }}
           className={`mt-6 grid ${gridClass} gap-x-6 gap-y-8`}
         >
@@ -90,7 +148,7 @@ function GameGrid({
         <div className="mt-8 flex items-center justify-center gap-4">
           <button
             type="button"
-            onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+            onClick={() => updatePage((page) => Math.max(1, page - 1))}
             disabled={previousDisabled}
             className={getPaginationButtonClass(previousDisabled)}
           >
@@ -103,9 +161,7 @@ function GameGrid({
 
           <button
             type="button"
-            onClick={() =>
-              setCurrentPage((page) => Math.min(totalPages, page + 1))
-            }
+            onClick={() => updatePage((page) => Math.min(totalPages, page + 1))}
             disabled={nextDisabled}
             className={getPaginationButtonClass(nextDisabled)}
           >

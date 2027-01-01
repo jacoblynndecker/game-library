@@ -14,6 +14,8 @@ function Favorites({
   toggleFavorite,
   setSelectedGame,
   gridSize,
+  currentPage,
+  setCurrentPage,
 }) {
   const favoriteGames = getFavoriteGames(games, favorites);
 
@@ -67,6 +69,8 @@ function Favorites({
           toggleFavorite={toggleFavorite}
           setSelectedGame={setSelectedGame}
           gridSize={gridSize}
+          currentPage={currentPage}
+          setCurrentPage={setCurrentPage}
         />
       )}
     </>

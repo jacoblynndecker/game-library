@@ -44,6 +44,9 @@ function App() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedGenre, setSelectedGenre] = useState("All");
 
+  const [explorePage, setExplorePage] = useState(1);
+  const [favoritesPage, setFavoritesPage] = useState(1);
+
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
     return localStorage.getItem("sidebarCollapsed") === "true";
   });
@@ -115,6 +118,7 @@ function App() {
 
   function handleSearchChange(value) {
     setSearchTerm(value);
+    setExplorePage(1);
   }
 
   function handleSearchSubmit() {
@@ -232,7 +236,10 @@ function App() {
           onSearchSubmit={handleSearchSubmit}
           games={games}
           selectedGenre={selectedGenre}
-          setSelectedGenre={setSelectedGenre}
+          setSelectedGenre={(genre) => {
+            setSelectedGenre(genre);
+            setExplorePage(1);
+          }}
         />
 
         <main className="min-w-0">
@@ -301,6 +308,8 @@ function App() {
                       gridSize={gridSize}
                       searchTerm={searchTerm}
                       selectedGenre={selectedGenre}
+                      currentPage={explorePage}
+                      setCurrentPage={setExplorePage}
                     />
                   }
                 />
@@ -317,6 +326,8 @@ function App() {
                       setSelectedGame={setSelectedGame}
                       gridSize={gridSize}
                       setGridSize={setGridSize}
+                      currentPage={favoritesPage}
+                      setCurrentPage={setFavoritesPage}
                     />
                   }
                 />
